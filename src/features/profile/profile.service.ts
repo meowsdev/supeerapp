@@ -1,7 +1,13 @@
 import { api } from '@/lib/api';
 import { type PickedImage, uploadImage } from '@/lib/image-upload';
 import type { AppUser, SavedAddress } from '@/types/user.types';
-import type { CompleteProfileRequest, MyActivity, UsernameAnswer } from './profile.types';
+import type {
+  CompleteProfileRequest,
+  MyActivity,
+  MyServiceArea,
+  MySkill,
+  UsernameAnswer,
+} from './profile.types';
 
 /** Everything the profile form sends. A screen never calls axios itself. */
 export const profileService = {
@@ -15,6 +21,18 @@ export const profileService = {
   /** What this person has done here: orders, rating, money, and their reviews. */
   async myActivity(): Promise<MyActivity> {
     const { data } = await api.get<MyActivity>('/partner-review/me/received');
+    return data;
+  },
+
+  /** The services this worker takes orders for, as they set them on the web. */
+  async mySkills(): Promise<MySkill[]> {
+    const { data } = await api.get<MySkill[]>('/service-assignee/my-skills');
+    return data;
+  },
+
+  /** The upazilas a partner travels to. A specialist has none: the call 404s. */
+  async myAreas(): Promise<MyServiceArea[]> {
+    const { data } = await api.get<MyServiceArea[]>('/partners/me/service-areas');
     return data;
   },
 

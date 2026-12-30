@@ -1,4 +1,4 @@
-import { Cancel01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, PencilEdit02Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -11,9 +11,14 @@ import { useT } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { DueCard } from '@/features/payment/components/DueCard';
 import { SupportEntryButton } from '@/features/support/components/SupportEntryButton';
+import { SwitchAccountRow } from '@/features/switch-account/components/SwitchAccountRow';
+import { SitePagesSection } from '@/features/site-pages/components/SitePagesSection';
+import { CompanyInfoRow } from '@/features/company/components/CompanyInfoRow';
 import { useMyActivity } from '../hooks/useMyActivity';
 import { useProfileForm } from '../hooks/useProfileForm';
 import { ActivityCard } from './ActivityCard';
+import { OfferingsCard } from './worker/OfferingsCard';
+import { WalletCard } from './worker/WalletCard';
 import { LanguageToggle } from './LanguageToggle';
 import { PhotoActionButton } from './PhotoActionButton';
 import { ProfileForm } from './ProfileForm';
@@ -31,6 +36,8 @@ export function ProfileScreen() {
   const signOut = useAuthStore((state) => state.signOut);
   const queryClient = useQueryClient();
 
+  const works = role === 'PARTNER' || role === 'SPECIALIST';
+
   const [editing, setEditing] = useState(false);
   const activity = useMyActivity();
   const form = useProfileForm(() => setEditing(false), !editing);
@@ -41,13 +48,24 @@ export function ProfileScreen() {
     setEditing(false);
   }
 
+  /*
+   * Logging out puts them back where the app starts: the catalog. Staying on
+   * a profile that is no longer anybody's would leave them looking at their
+   * own empty screen (owner, 2026-12-30).
+   */
+  async function logOut() {
+    await signOut();
+    router.replace('/(tabs)');
+  }
+
   if (!user) {
     return (
       <Screen padded={false} background="bg-field">
         <Header title="Profile" showBack />
         <EmptyState
+          icon={UserIcon}
           title="You are not signed in"
-          hint="Sign in to see your profile."
+          hint="Sign in to see your profile, your orders and what you owe."
           actionLabel="Sign in"
           onAction={() => router.push('/(auth)/login')}
         />
@@ -81,19 +99,29 @@ export function ProfileScreen() {
         {editing ? null : (
           <>
             {/* Where the web keeps it: ৳X Due and Pay Now beside the profile. */}
-            <DueCard />
+            {works ? <WalletCard /> : <DueCard />}
+
+            {/* A worker's own two lists: what reaches them, and from where. */}
+            {works ? <OfferingsCard /> : null}
 
             <ActivityCard
               activity={activity.data}
               loading={activity.isPending}
-              earns={role === 'PARTNER' || role === 'SPECIALIST'}
+              earns={works}
             />
 
-            <View className="gap-4 rounded-2xl bg-white p-4">
+            <View className="gap-3 rounded-2xl bg-white p-4">
               {/* The way into the Support chat, where the web keeps it on the rail. */}
               <SupportEntryButton />
+              <SwitchAccountRow onBecomePartner={() => router.push('/become-partner')} />
+              <CompanyInfoRow />
+            </View>
+
+            <SitePagesSection />
+
+            <View className="gap-4 rounded-2xl bg-white p-4">
               <LanguageToggle />
-              <Button label={t('Log out')} variant="outline" onPress={() => void signOut()} />
+              <Button label={t('Log out')} variant="outline" onPress={() => void logOut()} />
             </View>
           </>
         )}

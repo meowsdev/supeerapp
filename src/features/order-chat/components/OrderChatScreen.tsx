@@ -8,19 +8,21 @@ import { OngoingCallBar } from '@/features/calls/components/OngoingCallBar';
 import { useCall } from '@/features/calls/hooks/useCall';
 import { toOrderSummary } from '@/features/orders/orders.types';
 import { pickChatPhoto } from '@/lib/image-upload';
+import { PublicProfileSheet } from '@/features/public-profile/components/PublicProfileSheet';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderChat } from '../hooks/useOrderChat';
+import { useOrderReadState } from '../hooks/useOrderReadState';
+import { useStatusLog } from '../hooks/useStatusLog';
 import { firstFailure } from '../attach-failure';
 import { ChatComposer } from './ChatComposer';
 import { ChatTimeline } from './ChatTimeline';
 import { OrderCard } from './OrderCard';
+import { OrderChatBanners } from './OrderChatBanners';
 import { OrderChatHeader } from './OrderChatHeader';
 import { OrderChatCards } from './cards/OrderChatCards';
+import { OrderActionsHost } from './actions/OrderActionsHost';
 import { OrderDetailsSheet } from './details/OrderDetailsSheet';
-import { OrderStatusButton } from './status/OrderStatusButton';
-import { StatusChangeSheet } from './status/StatusChangeSheet';
-import { StatusMenuSheet } from './status/StatusMenuSheet';
-import { currentLook, statusMoves, type StatusMove } from './status/order-status-moves';
+import { OrderStatusHost } from './status/OrderStatusHost';
 
 /**
  * One order: its card, everything said about it, and the box to say more.
@@ -36,9 +38,10 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   // Everything about the order, the web's right-hand panel: the number opens it.
   const [detailsOpen, setDetailsOpen] = useState(false);
-  // The status box: the list of moves, then the form behind the one picked.
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [move, setMove] = useState<StatusMove | null>(null);
+  // The + : every action of this order lives behind it.
+  const [plusOpen, setPlusOpen] = useState(false);
+  // Whose profile the header's photo opened; null while none is open.
+  const [person, setPerson] = useState<string | null>(null);
   // Why the last photo or call did not go, said once above the message box.
   const [notice, setNotice] = useState<string | null>(null);
   const { startCall, isInCall } = useCall();
@@ -46,6 +49,8 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
     setNotice(null);
     void startCall({ scope: 'ORDER', scopeId: orderId }).then(setNotice);
   }, [orderId, startCall]);
+  const statusLog = useStatusLog(orderId, signedIn);
+  const readState = useOrderReadState(orderId, signedIn);
   const toBottom = useCallback(() => scroller.current?.scrollToEnd({ animated: false }), []);
 
   if (!signedIn) {
@@ -72,22 +77,21 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
     );
   }
 
-  // Where this person may move the order; with none, the box is only a label.
-  const moves = statusMoves(order, role, viewer?.id);
+  // Whose photo the header shows: the other side of this order, as the list reads it.
+  const otherSideId =
+    (role === 'CLIENT' ? order.partner?.user?.id : order.client?.user?.id) ?? null;
 
   return (
     <Screen padded={false} edges={['top', 'bottom']} background="bg-field">
       <OrderChatHeader
         order={toOrderSummary(order, role)}
         onOpenDetails={() => setDetailsOpen(true)}
-        status={
-          <OrderStatusButton
-            look={currentLook(order)}
-            canChange={moves.length > 0}
-            onPress={() => setMenuOpen(true)}
-          />
-        }
+        onOpenPerson={otherSideId ? () => setPerson(otherSideId) : undefined}
+        status={<OrderStatusHost order={order} role={role} viewerId={viewer?.id} />}
       />
+
+      {/* Paused, or the work is done and the office is checking the amounts. */}
+      <OrderChatBanners order={order} />
 
       {/* A call is running in this order and this person is not in it. */}
       <OngoingCallBar scope="ORDER" scopeId={orderId} />
@@ -106,14 +110,16 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
 
         <ChatTimeline
           messages={messages}
+          statusLog={statusLog}
+          readState={readState}
           viewerId={viewer?.id}
           onCall={hasNoChat ? undefined : call}
         />
 
         {/* What the order is waiting on right now: the price, the clock, the
-            finished job. Nearest the message box, so the newest thing to do
-            is the first thing seen. */}
-        <OrderChatCards order={order} role={role} viewerId={viewer?.id} />
+            finished work. Nearest the message box, so the thing to do next is
+            the first thing seen. */}
+        <OrderChatCards order={order} role={role} />
 
         {hasNoChat ? (
           <View className="py-6">
@@ -126,6 +132,7 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
       </Refreshable>
 
       <ChatComposer
+        onPlus={() => setPlusOpen(true)}
         onSend={(text) => send.mutate(text)}
         onPickPhoto={sendImage ? pickChatPhoto : undefined}
         onSendPhoto={(photo, caption) => sendImage?.mutate({ photo, caption })}
@@ -139,23 +146,16 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
         disabled={hasNoChat}
       />
 
-      <OrderDetailsSheet
+      <OrderDetailsSheet order={order} open={detailsOpen} onClose={() => setDetailsOpen(false)} />
+
+      <PublicProfileSheet userId={person} onClose={() => setPerson(null)} />
+
+      <OrderActionsHost
         order={order}
-        open={detailsOpen}
-        onClose={() => setDetailsOpen(false)}
+        role={role}
+        open={plusOpen}
+        onClose={() => setPlusOpen(false)}
       />
-
-      <StatusMenuSheet
-        open={menuOpen}
-        moves={moves}
-        onClose={() => setMenuOpen(false)}
-        onPick={(picked) => {
-          setMenuOpen(false);
-          setMove(picked);
-        }}
-      />
-
-      <StatusChangeSheet orderId={order.id} move={move} onClose={() => setMove(null)} />
     </Screen>
   );
 }

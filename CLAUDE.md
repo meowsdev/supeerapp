@@ -308,10 +308,13 @@ When animation is wanted somewhere new, the owner says where; it is added there 
 
 ## The tab bar
 
-Four tabs, the same for a guest and for all three roles (`features/navigation/tabs.ts`):
-**Services · Orders · Inbox · Shop** (Shop is faded: the marketplace is not built yet). The person's own profile
-is not a tab — it is their photo at the top right of the services screen, where a guest sees **Join Now**, the
-same place the web's rail keeps it.
+Four tabs (`features/navigation/tabs.ts`): **Services · Orders · Inbox · Shop** (Shop is faded: the marketplace is
+not built yet). The person's own profile is not a tab — it is their photo at the top right of the header, where a
+guest sees **Join Now**, the same place the web's rail keeps it.
+
+**Services is not a worker's tab** (owner, 2026-12-30). A Partner and a Specialist have nothing to buy here, so
+`hiddenFor` leaves it out of their bar and the route sends them to Orders, which is their day's work. A guest and a
+Client get all four. That is the whole of the per-role difference: one list in `tabs.ts`, never a second route tree.
 
 ## Three roles, and nothing else (mandatory)
 

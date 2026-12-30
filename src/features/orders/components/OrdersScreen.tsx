@@ -48,7 +48,7 @@ export function OrdersScreen() {
   if (!signedIn) {
     return (
       <Screen padded={false} edges={['top']} background="bg-field">
-        <BrandHeader search={search} onSearch={setSearch} bell />
+        <BrandHeader search={search} onSearch={setSearch} bell placeholder="Search orders..." />
         <EmptyState
           title="Log in to see your orders"
           hint="Your orders and their chats live in your account."
@@ -61,7 +61,7 @@ export function OrdersScreen() {
 
   return (
     <Screen padded={false} edges={['top']} background="bg-field">
-      <BrandHeader search={search} onSearch={setSearch} bell />
+      <BrandHeader search={search} onSearch={setSearch} bell placeholder="Search orders..." />
 
       <ChipRow
         items={chips}

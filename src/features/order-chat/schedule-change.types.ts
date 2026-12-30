@@ -1,0 +1,41 @@
+/** Whose approval a change waits for; null when staff applied it at once. */
+export type ScheduleApproverSide = 'CLIENT' | 'PARTNER' | null;
+
+export type ScheduleChangeState = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+/**
+ * One move of an order's visit day / time (owner, 2026-12-10): who asked,
+ * from when to when, and how it was answered. The client's change waits for
+ * the partner and the partner's for the client; unanswered for three hours
+ * it stands.
+ */
+export type OrderScheduleChange = {
+  id: string;
+  requestedByRole: string;
+  requestedByName: string | null;
+  /** YYYY-MM-DD, the Dhaka calendar day. */
+  fromDate: string;
+  fromSlot: string;
+  toDate: string;
+  toSlot: string;
+  reason: string | null;
+  approverSide: ScheduleApproverSide;
+  state: ScheduleChangeState;
+  /** When it is approved on its own, while it still waits. */
+  autoApproveAt: string | null;
+  isAutoApproved: boolean;
+  decidedByName: string | null;
+  decisionNote: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+  /** This viewer asked for it. */
+  isMine: boolean;
+  /** This viewer is the one it waits for: they see Yes / No. */
+  canAnswer: boolean;
+};
+
+export const SCHEDULE_STATE_LABEL: Record<ScheduleChangeState, string> = {
+  PENDING: 'Waiting for an answer',
+  APPROVED: 'Approved',
+  REJECTED: 'Declined',
+};

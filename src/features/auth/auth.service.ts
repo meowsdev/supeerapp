@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import type { Role } from '@/types/role.types';
 import type { AppUser } from '@/types/user.types';
 import { toInternational } from './phone';
 import type {
@@ -33,6 +34,16 @@ export const authService = {
 
   async me(): Promise<AppUser> {
     const { data } = await api.get<AppUser>('/auth/me');
+    return data;
+  },
+
+  /**
+   * Move to another side of the same number. The server answers with the
+   * person as they now are, and every screen of the side just left is
+   * started again (`useSwitchAccount`).
+   */
+  async switchProfile(role: Role): Promise<AppUser> {
+    const { data } = await api.post<AppUser>('/auth/switch-profile', { role });
     return data;
   },
 

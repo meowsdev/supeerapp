@@ -2,7 +2,7 @@ import { api } from '@/lib/api';
 import { uploadVoice } from '@/lib/file-upload';
 import { type PickedImage, uploadImage } from '@/lib/image-upload';
 import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
-import type { ChatMessage, ChatSession } from './order-chat.types';
+import type { ChatMessage, ChatReadPerson, ChatSession } from './order-chat.types';
 
 /**
  * One order's chat. The conversation itself is the client's per-category one
@@ -82,6 +82,18 @@ export const orderChatService = {
       type: 'AUDIO',
     });
     return data;
+  },
+
+  /**
+   * Who is in this order's chat and how far each has read it, which is how a
+   * message of mine knows whether it has been seen. The backend lists only
+   * the people this viewer may see, the same as the header's avatar row.
+   */
+  async readState(orderId: string): Promise<ChatReadPerson[]> {
+    const { data } = await api.get<{ sessionId: string | null; people: ChatReadPerson[] }>(
+      `/chat/orders/${orderId}/read-state`
+    );
+    return data.people;
   },
 
   async markRead(conversationId: string): Promise<void> {

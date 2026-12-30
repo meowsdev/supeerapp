@@ -36,3 +36,18 @@ export type MyActivity = {
   totalAmount: number;
   reviews: ReceivedReview[];
 };
+
+/**
+ * One service this person takes orders for (`GET /service-assignee/my-skills`).
+ * The backend sends the whole service row with it, so the chip needs no
+ * second call to the catalog.
+ */
+export type MySkill = {
+  id: string;
+  serviceId: string;
+  isActive?: boolean;
+  service?: { id: string; name: string; categoryId?: string | null } | null;
+};
+
+/** One upazila this partner travels to (`GET /partners/me/service-areas`). */
+export type MyServiceArea = { districtId: number; upazilaId: number };

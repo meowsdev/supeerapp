@@ -13,11 +13,14 @@ import { colors } from '@/theme';
 export function OrderChatHeader({
   order,
   onOpenDetails,
+  onOpenPerson,
   status,
 }: {
   order: OrderSummary;
   /** The order number opens the details sheet, as it opens the web's panel. */
   onOpenDetails?: () => void;
+  /** Their photo opens who they are (owner's rule: a photo opens the profile). */
+  onOpenPerson?: () => void;
   /** The status box: the state, and the menu when this person may move it. */
   status?: React.ReactNode;
 }) {
@@ -31,12 +34,14 @@ export function OrderChatHeader({
         <HugeiconsIcon icon={ArrowLeft02Icon} size={24} color={colors.ink} strokeWidth={2} />
       </Pressable>
 
-      <Avatar
-        name={order.counterpartName || '?'}
-        photoUrl={order.counterpartPhotoUrl}
-        seed={order.id}
-        size={40}
-      />
+      <Pressable onPress={onOpenPerson} disabled={!onOpenPerson} hitSlop={6}>
+        <Avatar
+          name={order.counterpartName || '?'}
+          photoUrl={order.counterpartPhotoUrl}
+          seed={order.id}
+          size={40}
+        />
+      </Pressable>
 
       <Pressable
         onPress={onOpenDetails}

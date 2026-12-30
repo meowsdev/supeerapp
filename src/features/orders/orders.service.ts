@@ -1,6 +1,12 @@
 import { api } from '@/lib/api';
 import type { Role } from '@/types/role.types';
-import { toOrderSummary, type ApiOrder, type OrderStatus, type OrderSummary } from './orders.types';
+import {
+  toOrderSummary,
+  type ApiOrder,
+  type OrderStatus,
+  type OrderStatusLogEntry,
+  type OrderSummary,
+} from './orders.types';
 
 /**
  * The same endpoints serve all three roles: the backend answers with the
@@ -26,5 +32,27 @@ export const ordersService = {
   async full(id: string): Promise<ApiOrder> {
     const { data } = await api.get<ApiOrder>(`/orders/${id}`);
     return data;
+  },
+
+  /**
+   * The worker takes the order they were offered. Several were offered it at
+   * once, so the backend decides who was first; accepting starts the work.
+   */
+  async accept(id: string): Promise<ApiOrder> {
+    const { data } = await api.patch<ApiOrder>(`/orders/${id}/status`, {
+      orderStatus: 'IN_PROGRESS',
+    });
+    return data;
+  },
+
+  /** Every move this order's status made, oldest first: the chat draws each as its own line. */
+  async statusLog(id: string): Promise<OrderStatusLogEntry[]> {
+    const { data } = await api.get<OrderStatusLogEntry[]>(`/orders/${id}/status-log`);
+    return data;
+  },
+
+  /** Turn down my own offer. The order stays open for the others. */
+  async declineOffer(id: string): Promise<void> {
+    await api.post(`/orders/${id}/decline-offer`);
   },
 };

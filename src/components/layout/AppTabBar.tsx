@@ -4,8 +4,9 @@ import { Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { AppText, SoftTint, UnreadBadge } from '@/components/ui';
 import { useNotificationUnread } from '@/features/notifications/hooks/useNotifications';
-import { TABS } from '@/features/navigation/tabs';
+import { TABS, tabShows } from '@/features/navigation/tabs';
 import { useT } from '@/lib/i18n';
+import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme';
 
 /** What a screen must leave free at the bottom so the bar covers nothing. */
@@ -21,6 +22,7 @@ export const TAB_BAR_SPACE = 96;
 export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const t = useT();
   const unreadCount = useNotificationUnread();
+  const role = useAuthStore((state) => state.activeRole);
 
   return (
     <View
@@ -30,7 +32,7 @@ export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
       <View className="flex-1 flex-row items-center justify-around">
         {state.routes.map((route, index) => {
           const tab = TABS.find((item) => item.name === route.name);
-          if (!tab) return null;
+          if (!tab || !tabShows(tab, role)) return null;
 
           const focused = state.index === index;
 

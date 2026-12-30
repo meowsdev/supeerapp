@@ -47,6 +47,49 @@ export type OrderRevision = {
   wasQualityIssue?: boolean | null;
 };
 
+/** Where an order stands on the clock, as the backend names the phases. */
+export type TimingPhase = 'WAITING' | 'ARRIVED' | 'DONE';
+
+/**
+ * One order's clock (on-time service): the booked window, when the worker
+ * must be there, when the work must be done, and how late each already is.
+ * Null on an order with no clock — one nobody has taken, or a digital one.
+ */
+export type OrderTiming = {
+  slotStart: string;
+  slotEnd: string;
+  arriveBy: string;
+  arrivedAt: string | null;
+  finishBy: string | null;
+  workMinutes: number;
+  arrivalLateMin: number;
+  workLateMin: number;
+  isLate: boolean;
+  phase: TimingPhase;
+  /** Late to arrive by two hours or more: the office should move the order. */
+  needsReassign: boolean;
+  canMarkArrived: boolean;
+  arrivalDisputedAt: string | null;
+  arrivalDisputeConfirmed: boolean | null;
+};
+
+/** One move of an order's status, as the backend keeps it (`GET /orders/:id/status-log`). */
+export type OrderStatusLogEntry = {
+  id: string;
+  changedByRole: string;
+  changedByName: string | null;
+  fromStatus: OrderStatus;
+  toStatus: OrderStatus;
+  wasOnHold: boolean;
+  isOnHold: boolean;
+  reason: string;
+  /** Set when it was a worker's request that an admin approved. */
+  approvedByName?: string | null;
+  createdAt: string;
+  /** This viewer made the change: the chat shows it on their side. */
+  isMine?: boolean;
+};
+
 /** One part of the bill paid before the job closed, kept as its own receipt. */
 export type OrderAdvancePayment = {
   amount: string | number;
@@ -91,16 +134,16 @@ export type ApiOrder = {
   /** A hold / cancel waiting for staff. The backend sends at most one. */
   statusRequests?: { id: string; toStatus?: string | null; onHold?: boolean | null }[] | null;
   /** The clock: when they must arrive, when the work must be done, and whether it is already late. */
-  timing?: {
-    arriveBy?: string | null;
-    arrivedAt?: string | null;
-    finishBy?: string | null;
-    isLate?: boolean;
-  } | null;
+  timing?: OrderTiming | null;
   /** Each part of the bill paid early, oldest first, as its own receipt. */
   advancePayments?: OrderAdvancePayment[] | null;
   /** A completed order sent back for a fix; the open one is the one without `completedAt`. */
   revisions?: OrderRevision[] | null;
+  /** Last moment the order may be sent back: seven days after it was finished. */
+  revisionDeadline?: string | null;
+  /** Digital work only: how many free rounds it came with, and how many are gone. */
+  revisionsAllowed?: number | null;
+  revisionsUsed?: number | null;
   service?: { name?: string | null; category?: { name?: string | null } | null } | null;
   client?: { userId: string; user?: OrderUser | null } | null;
   partner?: {
@@ -129,6 +172,10 @@ export type ApiOrder = {
    */
   /** False while the order is only offered: the partner on the row is a stand-in. */
   isAccepted?: boolean;
+  /** When my own offer runs out, while it is only offered to me. */
+  myOfferExpiresAt?: string | null;
+  /** An admin is moving a late order to me: accepting starts the arrival clock now. */
+  isReassignOffer?: boolean;
   /** CLIENT, PARTNER or ADMIN — who placed it. */
   createdByRole?: string | null;
   createdBy?: { name?: string | null } | null;
@@ -138,12 +185,33 @@ export type ApiOrder = {
   updatedAt?: string;
   /** CASH or ONLINE, once the bill is settled. */
   paymentMode?: string | null;
+  /** When the settling payment was written. With `paymentMode`, the bill is settled. */
+  paymentCreatedAt?: string | null;
+  /** PENDING while an online payment has not reached the office yet. */
+  confirmationStatus?: string | null;
+  /** What was charged for the service and parts, as the settlement wrote it. */
+  serviceAmountPaid?: string | number | null;
+  /** The platform's share; on a cash job it becomes the worker's own due. */
+  adminCommission?: string | number | null;
   tipAmount?: string | number | null;
+  /** Last moment a review can be given; after it the window has closed. */
+  reviewWindowEndsAt?: string | null;
+  /** Both reviews are out in the open from this moment. */
+  reviewsPublishedAt?: string | null;
+  /** The other side has already reviewed; theirs appears once this one is given. */
+  counterpartReviewed?: boolean;
   /** The client's review of the partner, once it is theirs to see (blind reviews). */
   partnerReview?: { clientRating: number; reviewComment?: string | null } | null;
   /** The partner's review of the client. */
   clientRating?: { rating: number; comment?: string | null } | null;
 };
+
+/**
+ * The bill has been settled: a payment was written and it says how. Until
+ * then a completed job is still waiting for money (master-web's `isSettled`).
+ */
+export const isSettled = (order: ApiOrder): boolean =>
+  Boolean(order.paymentCreatedAt && order.paymentMode);
 
 /**
  * Which of the five filters an order belongs to. `CANCELLED` is in none of
@@ -158,6 +226,17 @@ export const ORDER_GROUP_LABEL: Record<OrderGroup, string> = {
   ACTIVE: 'Active',
   REVISION: 'Revision',
   COMPLETE: 'Complete',
+};
+
+/**
+ * This order is only offered to the person looking: it is theirs if they take
+ * it before the offer runs out or somebody else does.
+ */
+export type OrderOffer = {
+  /** When this person's own offer runs out; null when it has no end. */
+  expiresAt: string | null;
+  /** An admin moving a late order over, rather than a new order going out. */
+  isReassign: boolean;
 };
 
 /** The word and the colour on a row's pill. */
@@ -187,6 +266,8 @@ export type OrderSummary = {
   deadlineAt: string | null;
   /** Already past its deadline. */
   isLate: boolean;
+  /** Offered, not theirs yet: the row carries Accept and Decline. */
+  offer: OrderOffer | null;
 };
 
 /*
@@ -251,6 +332,17 @@ function counterpart(order: ApiOrder, viewer: Role | null) {
   };
 }
 
+/**
+ * The offer on this order, for the worker it was offered to. The backend
+ * sends `myOfferExpiresAt` only to that person and only while the offer
+ * stands, so its presence is the whole test (a reassignment offer arrives
+ * reading as PENDING too).
+ */
+function offerOf(order: ApiOrder): OrderOffer | null {
+  if (order.orderStatus !== 'PENDING' || !order.myOfferExpiresAt) return null;
+  return { expiresAt: order.myOfferExpiresAt, isReassign: Boolean(order.isReassignOffer) };
+}
+
 export function toOrderSummary(order: ApiOrder, viewer: Role | null): OrderSummary {
   const other = counterpart(order, viewer);
   const booking = order.bookingDetail;
@@ -275,5 +367,6 @@ export function toOrderSummary(order: ApiOrder, viewer: Role | null): OrderSumma
     counterpartPhotoUrl: other.photo,
     deadlineAt: running ? deadlineAt : null,
     isLate: late,
+    offer: offerOf(order),
   };
 }

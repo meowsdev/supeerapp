@@ -1,25 +1,3 @@
-/** Where an order stands on the clock, as the backend names the phases. */
-export type TimingPhase = 'WAITING' | 'ARRIVED' | 'DONE';
-
-/** The clock of one order: when they must come, when the work must be done. */
-export type OrderTiming = {
-  slotStart: string;
-  slotEnd: string;
-  arriveBy: string;
-  arrivedAt: string | null;
-  finishBy: string | null;
-  workMinutes: number;
-  arrivalLateMin: number;
-  workLateMin: number;
-  isLate: boolean;
-  phase: TimingPhase;
-  /** Late to arrive by two hours or more: the office should move the order. */
-  needsReassign: boolean;
-  canMarkArrived: boolean;
-  arrivalDisputedAt: string | null;
-  arrivalDisputeConfirmed: boolean | null;
-};
-
 export type TimeExtensionKind = 'ARRIVAL' | 'WORK';
 export type TimeExtensionStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'AUTO_ACCEPTED';
 

@@ -37,6 +37,9 @@ function RootNavigator() {
         <Stack.Screen name="profile" />
         <Stack.Screen name="due" />
         <Stack.Screen name="support" />
+        <Stack.Screen name="page/[key]" />
+        <Stack.Screen name="company" />
+        <Stack.Screen name="become-partner" />
       </Stack>
 
       {/* Tap to Schedule, from any screen: one picker for the whole app. */}

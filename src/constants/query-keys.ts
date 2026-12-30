@@ -11,6 +11,17 @@ export const queryKeys = {
     detail: (id: string) => ['orders', 'detail', id] as const,
     /** The prices a partner sent for a custom order, and the client's answer. */
     quotes: (id: string) => ['orders', 'quotes', id] as const,
+    /** The asks for more time on one order. */
+    timeExtensions: (id: string) => ['orders', 'time-extensions', id] as const,
+    /** Extra work found on site, waiting for the client's answer. */
+    extraCharges: (id: string) => ['orders', 'extra-charges', id] as const,
+    /** Moves of an order's visit day / hour, and the hours one may move to. */
+    scheduleChanges: (id: string) => ['orders', 'schedule-changes', id] as const,
+    scheduleHours: ['orders', 'schedule-hours'] as const,
+    /** A digital order's handed-over work. */
+    deliveries: (id: string) => ['orders', 'deliveries', id] as const,
+    /** Every move this order's status made. */
+    statusLog: (id: string) => ['orders', 'status-log', id] as const,
   },
 
   catalog: {
@@ -42,6 +53,8 @@ export const queryKeys = {
     conversation: (orderId: string) => ['chat', 'conversation', orderId] as const,
     messages: (conversationId: string, orderId: string) =>
       ['chat', 'messages', conversationId, orderId] as const,
+    /** Who is in an order's chat and how far each has read it. */
+    readState: (orderId: string) => ['chat', 'read-state', orderId] as const,
   },
 
   support: {
@@ -56,9 +69,36 @@ export const queryKeys = {
     identity: ['support', 'identity'] as const,
   },
 
+  becomePartner: {
+    all: ['become-partner'] as const,
+    /** Where my own partner application stands. */
+    mine: ['become-partner', 'mine'] as const,
+  },
+
+  company: {
+    all: ['company'] as const,
+    /** Who the company is: the name, the mark, the hotline and the links. */
+    profile: ['company', 'profile'] as const,
+  },
+
+  sitePages: {
+    all: ['site-pages'] as const,
+    /** One of the site's written pages: terms, privacy, refund and the rest. */
+    one: (key: string) => ['site-pages', key] as const,
+  },
+
+  publicProfile: {
+    all: ['public-profile'] as const,
+    /** What a chat may show about one of its people. */
+    one: (userId: string) => ['public-profile', userId] as const,
+  },
+
   profile: {
     all: ['profile'] as const,
     activity: ['profile', 'activity'] as const,
+    /** The services a worker offers, and the upazilas they travel to. */
+    skills: ['profile', 'skills'] as const,
+    areas: ['profile', 'areas'] as const,
     username: (value: string) => ['profile', 'username', value] as const,
   },
 
@@ -67,6 +107,16 @@ export const queryKeys = {
     bkashNumber: ['payment', 'bkash-number'] as const,
     mine: (orderId?: string) => ['payment', 'mine', orderId ?? 'all'] as const,
     gatewayOn: ['payment', 'gateway-on'] as const,
+  },
+
+  earnings: {
+    all: ['earnings'] as const,
+    /** What the worker owes and is owed. */
+    wallet: ['earnings', 'wallet'] as const,
+    /** Totals, the last six months and the newest finished jobs. */
+    summary: ['earnings', 'summary'] as const,
+    /** Their own withdrawal requests. */
+    withdrawals: ['earnings', 'withdrawals'] as const,
   },
 
   notifications: {

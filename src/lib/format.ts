@@ -34,3 +34,23 @@ export function formatShortDateTime(value: string | Date): string {
     hour12: true,
   }).format(date);
 }
+
+/** Minutes in words: 150 → "2 hr 30 min", 45 → "45 min" (master-web's `formatDuration`). */
+export function formatDuration(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`;
+}
+
+/** A moment in Dhaka's own clock, which is what every deadline is set in. */
+export function formatDhakaTime(value: string, withDay = true): string {
+  return new Date(value).toLocaleString(LOCALE, {
+    timeZone: 'Asia/Dhaka',
+    ...(withDay ? { day: 'numeric', month: 'short' } : {}),
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+}

@@ -37,3 +37,12 @@ export type ChatMessage = {
 
 /** The conversation an order's chat lives in: one per client and service category. */
 export type ChatSession = { id: string };
+
+/** One person in an order's chat, and how far they have read it. */
+export type ChatReadPerson = {
+  userId: string;
+  role: 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'COUNSELOR' | 'ADMIN';
+  name: string | null;
+  photoUrl: string | null;
+  lastReadAt: string | null;
+};

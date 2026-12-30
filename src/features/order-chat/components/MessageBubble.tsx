@@ -3,7 +3,8 @@ import { AppText, RemotePicture, VoiceMessagePlayer } from '@/components/ui';
 import { formatTime } from '@/lib/format';
 import { isUploadPath } from '@/lib/media-url';
 import { openImageViewer } from '@/store/useImageViewerStore';
-import type { ChatMessage } from '../order-chat.types';
+import type { ChatMessage, ChatReadPerson } from '../order-chat.types';
+import { MessageTicks } from './MessageTicks';
 
 /** WhatsApp gives each person in a group their own name colour, always the same one. */
 const NAME_COLORS = ['#1f7aec', '#d6336c', '#e8590c', '#2b8a3e', '#7048e8', '#0c8599'];
@@ -22,11 +23,14 @@ export function MessageBubble({
   message,
   isMine,
   roleLabel,
+  readState = [],
 }: {
   message: ChatMessage;
   isMine: boolean;
   /** What the sender is on this order: Partner, Client, Specialist. */
   roleLabel?: string;
+  /** Who is in this chat and how far they have read it: my own ticks. */
+  readState?: ChatReadPerson[];
 }) {
   const name = message.sender?.displayName || message.sender?.name;
   // Only our own uploads are shown: the backend accepts no other path for these.
@@ -63,9 +67,18 @@ export function MessageBubble({
 
       {message.text && !voice ? <AppText variant="body">{message.text}</AppText> : null}
 
-      <AppText variant="caption" className="mt-0.5 text-right text-muted">
-        {formatTime(message.createdAt)}
-      </AppText>
+      <View className="mt-0.5 flex-row items-center justify-end gap-1">
+        <AppText variant="caption" className="text-muted">
+          {formatTime(message.createdAt)}
+        </AppText>
+        {isMine ? (
+          <MessageTicks
+            people={readState}
+            messageAt={message.createdAt}
+            senderId={message.senderId}
+          />
+        ) : null}
+      </View>
     </View>
   );
 }

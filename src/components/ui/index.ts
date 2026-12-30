@@ -22,6 +22,7 @@ export { SearchField } from './SearchField';
 export { SectionCard } from './SectionCard';
 export { SegmentedTabs, type SegmentItem } from './SegmentedTabs';
 export { SelectField, type SelectOption } from './SelectField';
+export { SettingRow } from './SettingRow';
 export { SheetShell } from './SheetShell';
 export { Skeleton } from './Skeleton';
 export { SoftBadge } from './SoftBadge';

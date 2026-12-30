@@ -20,6 +20,12 @@ export type AppUser = {
   profilePhoto?: string | null;
   /** May be an office role; the app only has screens for the three below. */
   role: string;
+  /**
+   * Every side this number really has, as the server knows them: SPECIALIST
+   * once a specialist profile exists, PARTNER once the verification is
+   * approved. Switch Account reads this, never a stale screen.
+   */
+  availableRoles?: string[];
   status: string;
   isVerified: boolean;
   isPayVerified?: boolean;
