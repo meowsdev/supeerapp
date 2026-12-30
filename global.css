@@ -1,0 +1,139 @@
+/*
+ * The app's whole design system: brand colours, type scale and the gradients,
+ * one to one with master-web's `app/globals.css`. Tailwind v4 is configured in
+ * CSS, so there is no tailwind.config.js — a token is added here and nowhere else.
+ *
+ * Split imports (not a single `@import "tailwindcss"`) so utilities land above
+ * the React Native Web defaults.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+@import 'nativewind/theme';
+
+@theme {
+  /* Buttons, links, prices, active states, icons */
+  --color-primary: #38c792;
+  --color-primary-disabled: #38c79280;
+
+  /* Brand accents: gradients, avatars, gentle highlights */
+  --color-brand-pink: #ff63a0;
+  --color-brand-red: #fc413d;
+  --color-brand-yellow: #ffd60c;
+  --color-brand-green: #38c792;
+  --color-brand-blue: #3388fe;
+
+  /* Soft fills, selected rows, info boxes */
+  --color-secondary: #ade3cf;
+
+  --color-ink: #202939;
+  --color-muted: #697586;
+  --color-faint: #b4bac2;
+
+  --color-line: #e5e5e5;
+  --color-chip: #cecece;
+
+  /* Rail, chat space and canvas */
+  --color-surface: #f7f5f3;
+  /*
+   * A field that is filled, focused or locked, and the surface of the
+   * sign-in / profile screens built on them (owner's mockups, 2026-12-30).
+   * The one colour here that master-web has no token for: it says "this box
+   * holds something", which the web answers with a border instead.
+   */
+  --color-field: #eef0f9;
+  /* Header and panels */
+  --color-panel: #ffffff;
+
+  /*
+   * The allowed exceptions: meaning, never decoration. Error, warning and the
+   * rating star, exactly as master-web defines them.
+   */
+  --color-danger: #d64545;
+  --color-danger-soft: #fdecec;
+  --color-warning: #b7791f;
+  --color-warning-soft: #fff4e5;
+  --color-star: #f5a524;
+
+  /* Payment brand marks, the same exception master-web makes for them. */
+  --color-bkash: #e2136e;
+  --color-nagad: #f6921e;
+
+  /*
+   * The two airy tints (master-web's `--gradient-soft` / `--gradient-soft-warm`,
+   * worn by `chip-soft` and `chip-soft-warm`) cannot be a colour token here: a
+   * gradient on React Native is a component, not a background-image. They live
+   * as `gradients.soft` / `gradients.softWarm` in `src/theme/colors.ts` and are
+   * drawn by `<SoftTint>`. Change them in both places or they drift.
+   */
+
+  /* Presence: app open with data vs offline */
+  --color-online: #38c792;
+  --color-offline: #b4bac2;
+
+  /*
+   * Noto Sans Bengali, one font for Bangla and English. React Native picks a
+   * weight by family name, not by font-weight, so each weight is its own token.
+   */
+  --font-brand: 'NotoSansBengali_400Regular';
+  --font-brand-md: 'NotoSansBengali_500Medium';
+  --font-brand-sb: 'NotoSansBengali_600SemiBold';
+  --font-brand-b: 'NotoSansBengali_700Bold';
+}
+
+/* The type scale. A heading never looks like body text: pick one of these. */
+@utility type-title {
+  font-family: 'NotoSansBengali_700Bold';
+  font-size: 22px;
+  line-height: 30px;
+  color: var(--color-ink);
+}
+
+@utility type-heading {
+  font-family: 'NotoSansBengali_600SemiBold';
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--color-ink);
+}
+
+@utility type-body {
+  font-family: 'NotoSansBengali_400Regular';
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-ink);
+}
+
+@utility type-body-strong {
+  font-family: 'NotoSansBengali_500Medium';
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-ink);
+}
+
+@utility type-label {
+  font-family: 'NotoSansBengali_500Medium';
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-muted);
+}
+
+@utility type-caption {
+  font-family: 'NotoSansBengali_400Regular';
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-muted);
+}
+
+@utility type-price {
+  font-family: 'NotoSansBengali_600SemiBold';
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-primary);
+}
+
+/* Every border in the app is 1px, gradient ones too. */
+@utility hairline {
+  border-width: 1px;
+  border-color: var(--color-line);
+}

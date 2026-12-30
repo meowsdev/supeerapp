@@ -8,7 +8,8 @@
     "scheme": "supeerapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "app.supeer.mobile"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +18,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "app.supeer.mobile"
     },
     "web": {
       "output": "server",
@@ -31,6 +33,23 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow supeerapp to use your photos for your profile picture",
+          "cameraPermission": "Allow supeerapp to use the camera for video calls",
+          "microphonePermission": "Allow supeerapp to use the microphone for calls"
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Allow supeerapp to use the camera for video calls",
+          "microphonePermission": "Allow supeerapp to use the microphone for calls"
         }
       ]
     ],

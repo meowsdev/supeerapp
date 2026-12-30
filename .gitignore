@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# local env
+.env
+
+# NativeWind / Tailwind
+.expo/types
