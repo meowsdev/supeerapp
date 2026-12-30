@@ -157,12 +157,32 @@ Two things cost the orders list a crash, so they are written down (2026-12-30):
 - **The timeline**: the dark `OrderCard` (what was ordered, where, when, what is owed, how long they waited), then the
   messages with `DaySeparator` pills (আজ / গতকাল / the date). A `SYSTEM` message whose text parses as a call log
   (`call-log.ts`, ported from the web word for word) is a `CallLogBubble`, not text.
-- **`ChatComposer`** sends text and a **photo**: the paperclip picks one from the library and `useOrderChat`'s
-  `sendImage` uploads it to `POST /uploads/chat-image`, then sends its path as an `IMAGE` message with whatever was
-  typed as the caption — master-web's own two steps. Picking and uploading any picture in this app goes through
-  `lib/image-upload.ts` (`pickImage` + `uploadImage`); the profile photo and the payment screenshot use it too.
-  The `+` is the home of every order action (price, arrival, complete, schedule change); each action arrives with
-  its own panel, and until then the + is quiet.
+- **`ChatComposer`** is the one message box of every chat — the order's and Support's — and it holds what the
+  web's `OrderChatComposer` holds: the `+` (the order's own actions), attach, the words, the microphone, and on the
+  right call (nothing typed) or send.
+
+## A message can be words, a photo or a voice (mandatory)
+
+The kinds the web sends, sent and drawn the same way here, in the order chat and in Support alike. Adding a kind
+means adding it to both bubbles, never to one.
+
+- **A photo** waits in the box as a small thumbnail until it is sent, with whatever is typed as its caption:
+  `onPickPhoto` puts it there, `onSendPhoto` uploads it to `POST /uploads/chat-image` and sends its path as an
+  `IMAGE` message — master-web's own two steps. Every picture in this app is picked and uploaded through
+  `lib/image-upload.ts` (`pickChatPhoto` for a chat, `pickImage` + `uploadImage` underneath).
+- **A voice message** is recorded by `useVoiceRecorder()` (`hooks/`, expo-audio), which turns the box into
+  `VoiceRecordBar`: bin, the running count, send. It is uploaded on its own to `POST /uploads/voice-message` and
+  then sent as an `AUDIO` message whose `fileUrl` is the saved path **with its length after it** —
+  `/uploads/voice-messages/<uuid>.m4a?d=12`. The length travels with the link because a player cannot always read
+  a recording's own duration, and the backend accepts no other shape: `lib/voice-message.ts` is master-web's file
+  word for word. Three minutes is the end; under a second is a slip of the finger and is thrown away.
+- **`<VoiceMessagePlayer>`** (`components/ui/`) plays one wherever it sits — one player, both chats.
+- **Tapping a photo opens it full screen**, pinched to zoom: `openImageViewer(path)` and `ImageViewerHost`
+  (`components/ui/`, mounted once by the root layout), the web's single image viewer.
+- **Only our own uploads are drawn.** Every bubble checks `isUploadPath(fileUrl, folder)` (`lib/media-url.ts`)
+  before it shows a file, exactly as the web does; the backend accepts no other path either.
+- The `+` is the home of every order action (price, arrival, complete, schedule change); each action arrives with
+  its own panel.
 - **The socket is `/chat`, and it is the cookie that signs it in** (2026-12-30). Two things had the app's socket
   connected to nothing: the gateway lives on the **`/chat` namespace** (the root namespace accepts anyone and has
   no handlers, so `joinConversation` and `newMessage` went nowhere), and the handshake is authenticated by the
@@ -181,19 +201,70 @@ the same mesh. Read `docs/calls.md` before changing anything here.
 
 - **`useCall()`** is the only way a screen touches calls: `startCall({ scope, scopeId })`, `joinCall`,
   `declineCall`, `hangUp`, `toggleMute`, `toggleCamera`. It gives back **the reason** something did not work
-  instead of throwing — the app has no toast, so the screen shows the line itself.
+  instead of throwing, so the screen shows that line above its message box (a popup is for what no screen owns).
 - **Mounted once**, in `app/_layout.tsx`: `<CallHost />`, which is `useCallSignals()` (the socket listener that
   makes the phone ring) plus `<CallOverlay />` (the card, above every screen and sheet). Never mount either again.
 - **The pieces**: `call-engine.ts` the call this device is in, `call-mesh.ts` the WebRTC links and their repair,
   `call-media.ts` the microphone, camera and TURN list, `call-scopes.ts` which calls run where, `call-socket.ts`
   the one acknowledged request.
+- **The phone rings** (owner, 2026-12-30): `call-ringtone.ts` plays the ring tone while a call comes in (and
+  buzzes, `Vibration`) and the ringback while one goes out, through `expo-audio`. The two files are
+  `assets/sounds/incoming-call.mp3` and `outgoing-call.mp3`, the 440/480 Hz pair every phone network uses, each a
+  seamless loop. One hook, `useRingTone`, mounted with `CallOverlay`: a ring can never outlive the card that rang.
+- **A missed group call is a popup**, as on the web: `toast` with a **Join** button (`onRingStop` in the engine),
+  beside the chat's own "Join now" bar.
 - **What the browser did and a phone does not**: react-native-webrtc plays the others' sound itself, so there is
   no `<audio>`, no "turn on sound", and no "who is speaking" meter (the Web Audio API it needed does not exist
-  here). A ringing call **buzzes** (`Vibration`) instead of playing a tone, and a missed group call is offered
-  again by the chat's "Join now" bar rather than a toast.
+  here).
 - **It cannot run in Expo Go.** `react-native-webrtc` is native: after `npx expo prebuild`, the app has to be
   built and installed again (`npx expo run:android`). The microphone is asked for at the moment of the call
   (`PermissionsAndroid`), the camera only for a video call.
+
+## Support is the same chat as the web's
+
+`features/support/` is the member's own thread with the office — master-web's Support (`docs/calls.md`,
+`components/super-app/support/`) on a phone, against the very same endpoints. The office side (the staff
+directory, the support lock, the unread-per-list counts) stays on the web: this app is Client, Partner and
+Specialist only.
+
+- **The thread makes itself**: `POST /support-chat/me` the first time Support is opened (`useSupportThread`).
+  Signed out, the screen says so and offers the login — the web's own "Log in to message us".
+- **The endpoints**, all member-side: `GET/POST /support-chat/me`, `GET/POST /support-chat/threads/:id/messages`
+  (oldest first, `limit` + `before` a page at a time), `POST .../read`, `GET .../read-state`. Nothing was added
+  to the backend for the app.
+- **Five kinds of message**, as the web sends them: TEXT, IMAGE (`/uploads/chat-image`), FILE — a PDF
+  (`/uploads/chat-document`, picked with `expo-document-picker`), AUDIO — a voice message support recorded, played
+  by `VoiceMessagePlayer` (`expo-audio`; its length rides in the link as `?d=12`), and CALL, which is the call's
+  own history line and is drawn by the order chat's `CallLogBubble`. The app sends all four.
+- **The message box is the order chat's `ChatComposer`**, unchanged: attach sends a photo with whatever is typed as
+  its caption, the microphone records a voice message, the + opens "Send a file" (photo or PDF), and the call
+  button calls Support.
+- **Calling Support is 1-to-1** — `startCall({ scope: 'SUPPORT', scopeId: threadId })`. With a running order it
+  first asks *"Do you want to talk about an order?"* (`SupportCallGate`, owner 2026-12-07): yes opens the order
+  list, no calls Support.
+- **What Support calls itself** is `useSupportIdentity()`: only the picture, head and sub-head an admin wrote in
+  Settings > Support, in both languages. The company profile never stands in for it, and an empty field is a
+  **skeleton**.
+- **Live**: the backend's `supportNotification` on the `/chat` socket. `useSupportAlerts()` (mounted once in
+  `useAppBootstrap`) refreshes the thread and raises the phone's own notification — unless that thread is the
+  screen in front of the person (`support-open.ts`), as the web keeps the same flag.
+- **The way in** is the row in the profile (`SupportEntryButton`), with the unread count, where the web keeps the
+  rail's Support icon.
+
+## Every popup is one toaster
+
+`lib/toast.ts` is master-web's `toast(...)` on a phone, drawn by `<ToastHost />`, mounted once in
+`app/_layout.tsx` (owner's rule: bottom of the screen, brand colours, `BrandToaster`).
+
+- `toast.success('…')`, `toast.error('…')`, `toast.info`, `toast.warning`, `toast.show` — or an object with a
+  `lead`, a quiet `body`, `values` for the `{name}` places in them, a `duration`, and an `action` (the **Join** of
+  a missed call). Never build a popup of your own, and never mount a second host.
+- The sentence is **English in the code**, as everywhere; `ToastHost` translates it and then puts the data into
+  its `{name}` places, so a name or a title never has to be translated.
+- The status colour is said **once, by the 18px mark** (`ToastMark`, drawn as SVG — master-web's own exception):
+  no tinted panel, no coloured text.
+- A popup is for what no screen owns (a missed call, a background failure). Something a screen is doing — a photo
+  that would not send, a call that was refused — still shows as the line above that screen's message box.
 
 ## Waiting looks the same as on the web
 
@@ -224,12 +295,13 @@ The app does **not** animate by default (owner, 2026-12-30). A screen, a card, a
 at once. Do not add an entrance, a stagger, a spring or a transition anywhere, however small, unless the
 owner names that place.
 
-The two places that do move today:
+What moves today:
 
 - **Moving between tabs**: the new tab's body fades in (`<TabScreen>`, `components/layout/TabScreen.tsx`)
   and the chosen tab's pill fades in behind it.
-- **The tab bar itself**: frosted glass (`expo-blur`, light tint over `bg-white/55`), so what scrolls under
-  it shows through.
+
+The tab bar itself is **solid white** (owner, 2026-12-30). It was frosted glass; a list scrolling under it showed
+through and its own labels could not be read. It does not move, and nothing shows through it.
 
 When animation is wanted somewhere new, the owner says where; it is added there and written down here.
 `react-native-reanimated` only — no `Animated` from react-native, no third-party animation library.
@@ -240,6 +312,21 @@ Four tabs, the same for a guest and for all three roles (`features/navigation/ta
 **Services · Orders · Inbox · Shop** (Shop is faded: the marketplace is not built yet). The person's own profile
 is not a tab — it is their photo at the top right of the services screen, where a guest sees **Join Now**, the
 same place the web's rail keeps it.
+
+## Three roles, and nothing else (mandatory)
+
+This app is for **Client, Partner and Specialist**, and for a guest browsing before they are any of them. It is
+for nobody else (owner, 2026-12-30). Admin, manager, counselor and support staff work on `master-web`, and their
+screens, their endpoints and their permissions **never come into this codebase** — not "for later", not behind a
+flag, not as a type that lists them.
+
+- A `Role` in this app is one of those three (`src/types/role.types.ts`), and `permissions.ts` has one row each.
+- Never add a screen, a service call, a panel or a branch whose only reader would be an office role. If an order
+  needs an admin to approve it, the app **asks** (a status request) and the web approves — that is the whole of
+  the office's place here.
+- Never add anything none of the three can reach either: code no screen opens is dead code, and the rule above
+  about dead code applies to a whole feature as much as to a line.
+- Work that belongs to a fourth role is not scope to be carried: say it belongs on the web, and leave it there.
 
 ## One UI, three roles — never three route trees
 

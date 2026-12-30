@@ -1,12 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
-import { api } from './api';
+import { type PickedFile, uploadFile } from './file-upload';
+import { toast } from './toast';
 
-/** A picture on its way to the backend. React Native sends a file by its local uri, not its bytes. */
-export type PickedImage = {
-  uri: string;
-  name: string;
-  type: string;
-};
+/** A picture on its way to the backend: a file like any other (`file-upload.ts` sends it). */
+export type PickedImage = PickedFile;
 
 /** Not a failed request: the person said no to the photo library. */
 export class PhotoPermissionDenied extends Error {
@@ -60,13 +57,20 @@ export async function pickImage({
   return fileFrom(picked.assets[0], basename);
 }
 
-/** Send it to one of the backend's `/uploads/*` routes and give back the saved path. */
-export async function uploadImage(endpoint: string, picture: PickedImage): Promise<string> {
-  const body = new FormData();
-  body.append('image', picture as unknown as Blob);
-
-  const { data } = await api.post<{ url: string }>(endpoint, body, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
-  return data.url;
+/**
+ * The photo button of every chat: one picker, one message when the library is
+ * refused. It never throws, so the box can simply show the thumbnail or
+ * nothing at all.
+ */
+export async function pickChatPhoto(): Promise<PickedImage | null> {
+  try {
+    return await pickImage({ basename: 'chat', deniedMessage: 'Allow photos to send a picture' });
+  } catch (error) {
+    toast.error(error instanceof PhotoPermissionDenied ? error.message : 'The photo could not be opened');
+    return null;
+  }
 }
+
+/** Send it to one of the backend's `/uploads/*` routes (field `image`) and give back the saved path. */
+export const uploadImage = (endpoint: string, picture: PickedImage) =>
+  uploadFile(endpoint, 'image', picture);

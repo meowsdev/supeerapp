@@ -9,6 +9,8 @@ export const queryKeys = {
     all: ['orders'] as const,
     list: (status?: string) => ['orders', 'list', status ?? 'all'] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
+    /** The prices a partner sent for a custom order, and the client's answer. */
+    quotes: (id: string) => ['orders', 'quotes', id] as const,
   },
 
   catalog: {
@@ -40,6 +42,18 @@ export const queryKeys = {
     conversation: (orderId: string) => ['chat', 'conversation', orderId] as const,
     messages: (conversationId: string, orderId: string) =>
       ['chat', 'messages', conversationId, orderId] as const,
+  },
+
+  support: {
+    all: ['support'] as const,
+    /** My own thread, opened (and made) the first time Support is shown. */
+    thread: ['support', 'thread'] as const,
+    /** My unread count, for the dot on the Support row. */
+    mine: ['support', 'mine'] as const,
+    messages: (threadId: string) => ['support', 'messages', threadId] as const,
+    readState: (threadId: string) => ['support', 'read-state', threadId] as const,
+    /** What Support calls itself: the admin's picture, head and sub-head. */
+    identity: ['support', 'identity'] as const,
   },
 
   profile: {

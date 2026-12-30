@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { Pressable, Vibration, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { CallEnd01Icon, CallIcon, Video01Icon } from '@hugeicons/core-free-icons';
 import { AppText, Avatar } from '@/components/ui';
@@ -8,20 +7,10 @@ import { colors } from '@/theme';
 import { useCall } from '../hooks/useCall';
 import type { CallSummary } from '../call.types';
 
-/** The phone buzzes while a call rings, in the pattern people know. */
-function useRingBuzz(ringing: boolean) {
-  useEffect(() => {
-    if (!ringing) return;
-    Vibration.vibrate([0, 600, 1000], true);
-    return () => Vibration.cancel();
-  }, [ringing]);
-}
-
-/** Someone is calling: who, from where, and the two buttons. */
-export function IncomingCallCard({ call, buzz }: { call: CallSummary; buzz: boolean }) {
+/** Someone is calling: who, from where, and the two buttons. The ring itself is `call-ringtone.ts`. */
+export function IncomingCallCard({ call }: { call: CallSummary }) {
   const t = useT();
   const { joinCall, declineCall } = useCall();
-  useRingBuzz(buzz);
 
   const what = call.kind === 'VIDEO' ? t('Video call') : t('Audio call');
   const where = call.mode === 'GROUP' ? `${t('Group')} · ${call.title}` : call.title;

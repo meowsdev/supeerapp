@@ -1,5 +1,7 @@
 import { api } from '@/lib/api';
+import { uploadVoice } from '@/lib/file-upload';
 import { type PickedImage, uploadImage } from '@/lib/image-upload';
+import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import type { ChatMessage, ChatSession } from './order-chat.types';
 
 /**
@@ -59,6 +61,25 @@ export const orderChatService = {
       fileUrl,
       text: caption.trim() || undefined,
       type: 'IMAGE',
+    });
+    return data;
+  },
+
+  /**
+   * A recorded voice message, in the same two steps as a photo: the recording
+   * is uploaded, then its path is sent as an AUDIO message.
+   */
+  async sendVoice(
+    conversationId: string,
+    orderId: string,
+    voice: RecordedVoice
+  ): Promise<ChatMessage> {
+    const fileUrl = await uploadVoice(voice);
+    const { data } = await api.post<ChatMessage>('/chat/messages', {
+      conversationId,
+      orderId,
+      fileUrl,
+      type: 'AUDIO',
     });
     return data;
   },

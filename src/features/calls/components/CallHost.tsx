@@ -14,10 +14,14 @@ export function CallHost() {
   const userId = useAuthStore((state) => state.user?.id);
   const queryClient = useQueryClient();
 
-  // A call ended and its history line was saved in the order's chat: that chat refreshes.
+  // A call ended and its history line was saved in the chat it was made from: that chat refreshes.
   const onLogged = useCallback(
-    (orderId: string) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversation(orderId) });
+    (scope: string, scopeId: string) => {
+      if (scope === 'SUPPORT') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.support.messages(scopeId) });
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversation(scopeId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
     },
     [queryClient]

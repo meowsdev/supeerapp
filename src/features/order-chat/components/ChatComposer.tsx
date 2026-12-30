@@ -1,57 +1,80 @@
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { Add01Icon, Attachment01Icon, CallIcon, SentIcon } from '@hugeicons/core-free-icons';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { CallIcon, SentIcon } from '@hugeicons/core-free-icons';
+import { Pressable, View } from 'react-native';
 import { AppText } from '@/components/ui';
+import { useVoiceRecorder, type RecordedVoice } from '@/hooks/useVoiceRecorder';
+import type { PickedImage } from '@/lib/image-upload';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
+import { ComposerBox } from './ComposerBox';
+import { VoiceRecordBar } from './VoiceRecordBar';
+
+type Props = {
+  onSend: (text: string) => void;
+  /** Opens the picker and gives back the photo, or null if they backed out. */
+  onPickPhoto?: () => Promise<PickedImage | null>;
+  onSendPhoto?: (photo: PickedImage, caption: string) => void;
+  sendingPhoto?: boolean;
+  /** Given: the microphone records a voice message and hands it here. */
+  onSendVoice?: (voice: RecordedVoice) => void;
+  sendingVoice?: boolean;
+  /** Why the last thing tried did not work: no permission, the picture refused, the call refused. */
+  notice?: string | null;
+  /** Starts (or joins) the call of this chat. Left out where calls are not possible. */
+  onCall?: () => void;
+  calling?: boolean;
+  sending?: boolean;
+  disabled?: boolean;
+  onPlus?: () => void;
+};
 
 /**
- * The message box at the bottom of an order's chat: the + that will hold
- * every order action, the paperclip that sends a photo, the text itself, and
- * call or send. The order actions arrive with their own panels.
+ * The message box at the bottom of every chat, for every role — master-web's
+ * `OrderChatComposer`, the same five things: the + that holds the chat's own
+ * actions, attach, the words, the microphone, and on the right call (nothing
+ * typed) or send.
  *
- * Call sits where send does and gives way to it: nothing is typed, so the
- * button calls; type a word and it becomes send, as on the web.
+ * A picked photo waits in the box as a small thumbnail until it is sent, with
+ * whatever is typed as its caption. The microphone turns the whole box into
+ * the recording bar: bin, the running count, send.
  */
 export function ChatComposer({
   onSend,
-  onAttach,
-  attaching = false,
+  onPickPhoto,
+  onSendPhoto,
+  sendingPhoto = false,
+  onSendVoice,
+  sendingVoice = false,
   notice,
   onCall,
   calling = false,
   sending = false,
   disabled = false,
   onPlus,
-}: {
-  onSend: (text: string) => void;
-  /** Sends a picture from the library, with whatever is typed as its caption. */
-  onAttach?: (caption: string) => void;
-  attaching?: boolean;
-  /** Why the last thing tried did not work: no permission, the picture refused, the call refused. */
-  notice?: string | null;
-  /** Starts (or joins) the call of this order. Left out where calls are not possible. */
-  onCall?: () => void;
-  calling?: boolean;
-  sending?: boolean;
-  disabled?: boolean;
-  onPlus?: () => void;
-}) {
+}: Props) {
   const t = useT();
   const [text, setText] = useState('');
-  const ready = text.trim().length > 0 && !sending && !disabled;
-  const canAttach = Boolean(onAttach) && !attaching && !disabled;
+  const [photo, setPhoto] = useState<PickedImage | null>(null);
+  const voice = useVoiceRecorder((recorded) => onSendVoice?.(recorded));
 
-  const send = () => {
-    if (!ready) return;
-    onSend(text.trim());
-    setText('');
+  const busyWithVoice = voice.isRecording || sendingVoice;
+  const canAttach = Boolean(onPickPhoto) && !sendingPhoto && !disabled;
+  const ready = photo ? !sendingPhoto && !disabled : text.trim().length > 0 && !sending && !disabled;
+
+  const pick = () => {
+    if (!canAttach) return;
+    void onPickPhoto!().then((picked) => picked && setPhoto(picked));
   };
 
-  const attach = () => {
-    if (!canAttach) return;
-    onAttach!(text.trim());
+  const submit = () => {
+    if (!ready) return;
+    if (photo) {
+      onSendPhoto?.(photo, text.trim());
+      setPhoto(null);
+    } else {
+      onSend(text.trim());
+    }
     setText('');
   };
 
@@ -64,42 +87,31 @@ export function ChatComposer({
       ) : null}
 
       <View className="flex-row items-center gap-2">
-        <View className="h-12 min-w-0 flex-1 flex-row items-center gap-2 rounded-full bg-white px-3">
-          <Pressable onPress={onPlus} hitSlop={8} disabled={!onPlus}>
-            <HugeiconsIcon
-              icon={Add01Icon}
-              size={22}
-              color={onPlus ? colors.ink : colors.faint}
-              strokeWidth={2}
-            />
-          </Pressable>
-
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            editable={!disabled}
-            placeholder={t('Type a message')}
-            placeholderTextColor={colors.muted}
-            onSubmitEditing={send}
-            returnKeyType="send"
-            className="type-body min-w-0 flex-1 text-ink"
+        {busyWithVoice ? (
+          <VoiceRecordBar
+            recording={voice.isRecording}
+            seconds={voice.seconds}
+            onCancel={voice.cancel}
+            onSend={voice.finish}
           />
+        ) : (
+          <ComposerBox
+            text={text}
+            onText={setText}
+            onSubmit={submit}
+            photo={photo}
+            onPickPhoto={pick}
+            onClearPhoto={() => setPhoto(null)}
+            sendingPhoto={sendingPhoto}
+            canAttach={canAttach}
+            onMic={onSendVoice ? () => void voice.start() : undefined}
+            onPlus={onPlus}
+            disabled={disabled}
+          />
+        )}
 
-          {attaching ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            <Pressable onPress={attach} hitSlop={8} disabled={!canAttach}>
-              <HugeiconsIcon
-                icon={Attachment01Icon}
-                size={22}
-                color={canAttach ? colors.ink : colors.faint}
-                strokeWidth={2}
-              />
-            </Pressable>
-          )}
-        </View>
-
-        {onCall && !ready ? (
+        {/* While a voice message is in hand the bar carries its own buttons. */}
+        {busyWithVoice ? null : onCall && !ready ? (
           <Pressable
             onPress={onCall}
             disabled={calling}
@@ -115,7 +127,7 @@ export function ChatComposer({
           </Pressable>
         ) : (
           <Pressable
-            onPress={send}
+            onPress={submit}
             disabled={!ready}
             hitSlop={8}
             className={`size-12 items-center justify-center rounded-full ${ready ? 'bg-primary' : 'bg-white'}`}

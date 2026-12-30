@@ -1,15 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import * as WebBrowser from 'expo-web-browser';
 import { queryKeys } from '@/constants/query-keys';
 import { paymentService } from '../payment.service';
+import { payAtGateway } from '../gateway-flow';
 import type { OnlinePaymentStatus } from '../payment.types';
-
-/** How long to keep asking the backend after the payment page closes, and how often. */
-const POLL_TRIES = 10;
-const POLL_EVERY_MS = 1500;
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Is the gateway set up at all? Off until the office's two credentials are in place. */
 export function useIsGatewayOn() {
@@ -22,18 +16,8 @@ export function useIsGatewayOn() {
 }
 
 /**
- * One online payment, as a phone has to do it.
- *
- * On the web the browser itself is sent to the gateway and comes back on the
- * site's own address. A phone cannot be sent anywhere: the payment page opens
- * in a browser on top of the app, and the gateway's answer reaches the
- * **backend**, never this screen. So when the page closes the app asks the
- * backend how that attempt ended (`/payment-gateway/payments/:tranId`) — which
- * is the only answer that counts anyway (docs/online-payment.md: a browser
- * coming back is never enough on its own).
- *
- * Closing the page early is not a failure: the attempt simply stays INITIATED,
- * and the office can see it and call the client, exactly as on the web.
+ * Paying one order's due online: the gateway page opens over the app and the
+ * backend is asked how it ended (`gateway-flow.ts`).
  */
 export function useOnlinePayment(orderId: string | undefined, onPaid?: () => void) {
   const queryClient = useQueryClient();
@@ -43,17 +27,7 @@ export function useOnlinePayment(orderId: string | undefined, onPaid?: () => voi
     mutationFn: async (amount: number): Promise<OnlinePaymentStatus | null> => {
       if (!orderId) return null;
       setOutcome(null);
-
-      const { tranId, gatewayUrl } = await paymentService.startOnline(orderId, amount);
-      await WebBrowser.openBrowserAsync(gatewayUrl);
-
-      // The page is closed; the gateway has told the backend by now, or is about to.
-      for (let tries = 0; tries < POLL_TRIES; tries += 1) {
-        const status = await paymentService.onlineStatus(tranId);
-        if (status.status !== 'INITIATED') return status;
-        await wait(POLL_EVERY_MS);
-      }
-      return paymentService.onlineStatus(tranId);
+      return payAtGateway(() => paymentService.startOnline(orderId, amount));
     },
     onSuccess: (status) => {
       setOutcome(status);

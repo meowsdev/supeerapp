@@ -7,13 +7,15 @@ import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { OngoingCallBar } from '@/features/calls/components/OngoingCallBar';
 import { useCall } from '@/features/calls/hooks/useCall';
 import { toOrderSummary } from '@/features/orders/orders.types';
+import { pickChatPhoto } from '@/lib/image-upload';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderChat } from '../hooks/useOrderChat';
-import { attachFailure } from '../attach-failure';
+import { firstFailure } from '../attach-failure';
 import { ChatComposer } from './ChatComposer';
 import { ChatTimeline } from './ChatTimeline';
 import { OrderCard } from './OrderCard';
 import { OrderChatHeader } from './OrderChatHeader';
+import { OrderChatCards } from './cards/OrderChatCards';
 import { OrderDetailsSheet } from './details/OrderDetailsSheet';
 import { OrderStatusButton } from './status/OrderStatusButton';
 import { StatusChangeSheet } from './status/StatusChangeSheet';
@@ -29,10 +31,8 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
   const signedIn = useIsSignedIn();
   const viewer = useAuthStore((state) => state.user);
   const role = useAuthStore((state) => state.activeRole);
-  const { order, messages, isLoading, isError, hasNoChat, send, sendImage, reload } = useOrderChat(
-    orderId,
-    signedIn
-  );
+  const { order, messages, isLoading, isError, hasNoChat, send, sendImage, sendVoice, reload } =
+    useOrderChat(orderId, signedIn);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   // Everything about the order, the web's right-hand panel: the number opens it.
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -110,6 +110,11 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
           onCall={hasNoChat ? undefined : call}
         />
 
+        {/* What the order is waiting on right now: the price, the clock, the
+            finished job. Nearest the message box, so the newest thing to do
+            is the first thing seen. */}
+        <OrderChatCards order={order} role={role} viewerId={viewer?.id} />
+
         {hasNoChat ? (
           <View className="py-6">
             <EmptyState
@@ -122,18 +127,14 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
 
       <ChatComposer
         onSend={(text) => send.mutate(text)}
-        onAttach={
-          sendImage
-            ? (caption) => {
-                setNotice(null);
-                sendImage.mutate(caption);
-              }
-            : undefined
-        }
-        attaching={sendImage?.isPending}
+        onPickPhoto={sendImage ? pickChatPhoto : undefined}
+        onSendPhoto={(photo, caption) => sendImage?.mutate({ photo, caption })}
+        sendingPhoto={sendImage?.isPending}
+        onSendVoice={sendVoice ? (voice) => sendVoice.mutate(voice) : undefined}
+        sendingVoice={sendVoice?.isPending}
         onCall={hasNoChat ? undefined : call}
         calling={isInCall}
-        notice={notice ?? (sendImage?.isError ? attachFailure(sendImage.error) : null)}
+        notice={notice ?? firstFailure(sendImage, sendVoice)}
         sending={send.isPending}
         disabled={hasNoChat}
       />

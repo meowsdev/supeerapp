@@ -47,6 +47,17 @@ export type OrderRevision = {
   wasQualityIssue?: boolean | null;
 };
 
+/** One part of the bill paid before the job closed, kept as its own receipt. */
+export type OrderAdvancePayment = {
+  amount: string | number;
+  /** CASH, BKASH, NAGAD or CARD, as the backend writes it. */
+  method: string;
+  /** The bill and what was left right after this payment, so a later charge never rewrites it. */
+  totalAtPayment?: string | number | null;
+  dueAfter?: string | number | null;
+  createdAt: string;
+};
+
 /**
  * What `GET /orders` answers with: the whole order row and its relations. Only
  * the parts the app reads are written down; the rest come along untouched.
@@ -63,6 +74,12 @@ export type ApiOrder = {
   paymentStatus?: string | null;
   /** A custom order with no agreed price yet: there is no bill to owe. */
   isPricePending?: boolean | null;
+  /** Home & Field, or the online-delivery kind (docs/digital-service.md). */
+  serviceKind?: 'HOME' | 'DIGITAL' | null;
+  /** False when the client never verified their number: they cannot pay or answer online. */
+  canPayOnline?: boolean;
+  /** False while nobody is on the job, or once it is closed: the message box is locked. */
+  isChatOpen?: boolean;
   createdAt: string;
   /** When a partner took it; until then the order card counts the waiting up. */
   acceptedAt?: string | null;
@@ -80,6 +97,8 @@ export type ApiOrder = {
     finishBy?: string | null;
     isLate?: boolean;
   } | null;
+  /** Each part of the bill paid early, oldest first, as its own receipt. */
+  advancePayments?: OrderAdvancePayment[] | null;
   /** A completed order sent back for a fix; the open one is the one without `completedAt`. */
   revisions?: OrderRevision[] | null;
   service?: { name?: string | null; category?: { name?: string | null } | null } | null;

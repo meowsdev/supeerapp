@@ -3,10 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/constants/query-keys';
 import { useReadOrderNotifications } from '@/features/notifications/hooks/useNotifications';
 import { ordersService } from '@/features/orders/orders.service';
-import { pickImage } from '@/lib/image-upload';
+import type { PickedImage } from '@/lib/image-upload';
 import { getSocket } from '@/lib/socket';
 import { useAuthStore } from '@/store/useAuthStore';
 import { orderChatService } from '../order-chat.service';
+import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import type { ChatMessage } from '../order-chat.types';
 
 /**
@@ -83,19 +84,23 @@ export function useOrderChat(orderId: string, enabled = true) {
     },
   });
 
-  // A photo: picked from the library, uploaded, then sent as an IMAGE message
+  // A photo: picked in the box, then uploaded and sent as an IMAGE message
   // with whatever was typed as its caption — the web's own two steps.
   const sendImage = useMutation({
-    mutationFn: async (caption: string) => {
-      const picked = await pickImage({
-        basename: 'chat',
-        deniedMessage: 'Allow photos to send a picture',
-      });
-      if (!picked) return null;
-      return orderChatService.sendImage(conversationId!, orderId, picked, caption);
-    },
+    mutationFn: ({ photo, caption }: { photo: PickedImage; caption: string }) =>
+      orderChatService.sendImage(conversationId!, orderId, photo, caption),
     onSuccess: (message) => {
-      if (!message) return;
+      queryClient.setQueryData<ChatMessage[]>(messagesKey, (current = []) =>
+        current.some((one) => one.id === message.id) ? current : [...current, message]
+      );
+    },
+  });
+
+  // A recorded voice message: uploaded and sent, then added like any other.
+  const sendVoice = useMutation({
+    mutationFn: (voice: RecordedVoice) =>
+      orderChatService.sendVoice(conversationId!, orderId, voice),
+    onSuccess: (message) => {
       queryClient.setQueryData<ChatMessage[]>(messagesKey, (current = []) =>
         current.some((one) => one.id === message.id) ? current : [...current, message]
       );
@@ -120,6 +125,7 @@ export function useOrderChat(orderId: string, enabled = true) {
     send,
     /** Left out until the chat exists, so the attach button cannot fail silently. */
     sendImage: conversationId ? sendImage : null,
+    sendVoice: conversationId ? sendVoice : null,
     reload,
   };
 }

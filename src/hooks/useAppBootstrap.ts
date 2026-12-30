@@ -4,6 +4,7 @@ import { useSession } from '@/features/auth/hooks/useSession';
 import { useNotificationAlerts } from '@/features/notifications/hooks/useNotificationAlerts';
 import { useNotificationTaps } from '@/features/notifications/hooks/useNotificationTaps';
 import { usePushRegistration } from '@/features/notifications/hooks/usePushRegistration';
+import { useSupportAlerts } from '@/features/support/hooks/useSupportAlerts';
 import { useCartStore } from '@/store/useCartStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { brandFonts } from '@/theme/fonts';
@@ -23,6 +24,7 @@ export function useAppBootstrap(): { ready: boolean; signedIn: boolean } {
   usePushRegistration();
   useNotificationAlerts();
   useNotificationTaps();
+  useSupportAlerts();
 
   useEffect(() => {
     void loadLanguage();

@@ -5,7 +5,15 @@ import { BrandGradient } from './Gradient';
 import { GradientBorder } from './GradientBorder';
 import { colors } from '@/theme';
 
-export type ButtonVariant = 'primary' | 'outline' | 'outlineWarm' | 'warm' | 'ink' | 'ghost';
+export type ButtonVariant =
+  | 'primary'
+  | 'outline'
+  | 'outlineWarm'
+  | 'warm'
+  | 'ink'
+  | 'ghost'
+  /** Refusing something: white, a 1px danger border, danger words. Never filled red. */
+  | 'danger';
 export type ButtonSize = 'lg' | 'md' | 'sm' | 'xs';
 
 type Props = {
@@ -50,16 +58,23 @@ export function Button({
 }: Props) {
   const isDisabled = disabled || loading;
   const outlined = variant === 'outline' || variant === 'outlineWarm';
-  const quiet = outlined || variant === 'ghost';
+  const quiet = outlined || variant === 'ghost' || variant === 'danger';
   /** The warm outline belongs to Tap to Schedule, so its mark is the warm red. */
-  const markColor = variant === 'outlineWarm' ? colors.brandRed : quiet ? colors.ink : colors.white;
+  const markColor =
+    variant === 'outlineWarm'
+      ? colors.brandRed
+      : variant === 'danger'
+        ? colors.danger
+        : quiet
+          ? colors.ink
+          : colors.white;
   const rounded = pill ? 'rounded-full' : 'rounded-xl';
   const body = `${SIZES[size]} items-center justify-center`;
 
   const content = (
     <View className={`${body} flex-row gap-2`}>
       {loading ? (
-        <ActivityIndicator size="small" color={quiet ? colors.ink : colors.white} />
+        <ActivityIndicator size="small" color={markColor} />
       ) : (
         <>
           {icon ? (
@@ -73,7 +88,7 @@ export function Button({
           <AppText
             variant={size === 'xs' ? 'label' : 'bodyStrong'}
             numberOfLines={1}
-            className={quiet ? 'text-ink' : 'text-white'}
+            className={variant === 'danger' ? 'text-danger' : quiet ? 'text-ink' : 'text-white'}
           >
             {label}
           </AppText>
@@ -102,6 +117,8 @@ export function Button({
         </GradientBorder>
       ) : variant === 'ghost' ? (
         content
+      ) : variant === 'danger' ? (
+        <View className={`${rounded} hairline border-danger bg-white`}>{content}</View>
       ) : variant === 'ink' ? (
         <View className={`${rounded} bg-ink`}>{content}</View>
       ) : (

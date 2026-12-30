@@ -1,5 +1,4 @@
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -13,20 +12,20 @@ import { colors } from '@/theme';
 export const TAB_BAR_SPACE = 96;
 
 /**
- * The floating tab bar: frosted glass lifted off the bottom edge, the chosen
- * tab wearing a soft brand pill that fades in behind it. Which tabs exist is
- * tabs.ts, never this file.
+ * The floating tab bar: a solid white pill lifted off the bottom edge, the
+ * chosen tab wearing a soft brand pill that fades in behind it. It is opaque
+ * on purpose (owner, 2026-12-30): frosted glass let a scrolling list show
+ * through and the labels could not be read. Which tabs exist is tabs.ts,
+ * never this file.
  */
 export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const t = useT();
   const unreadCount = useNotificationUnread();
 
   return (
-    <BlurView
-      intensity={40}
-      tint="light"
+    <View
       style={{ bottom: Math.max(insets.bottom, 12) }}
-      className="absolute inset-x-4 h-[68px] overflow-hidden rounded-full border border-white/60 bg-white/55 shadow-lg"
+      className="absolute inset-x-4 h-[68px] overflow-hidden rounded-full border border-line bg-white shadow-lg"
     >
       <View className="flex-1 flex-row items-center justify-around">
         {state.routes.map((route, index) => {
@@ -48,7 +47,7 @@ export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
                 <Animated.View
                   entering={FadeIn.duration(180)}
                   exiting={FadeOut.duration(140)}
-                  className="absolute inset-0 overflow-hidden rounded-full bg-white/70"
+                  className="absolute inset-0 overflow-hidden rounded-full bg-white"
                 >
                   <SoftTint className="rounded-full" />
                 </Animated.View>
@@ -70,6 +69,6 @@ export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
           );
         })}
       </View>
-    </BlurView>
+    </View>
   );
 }

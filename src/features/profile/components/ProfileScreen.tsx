@@ -10,6 +10,7 @@ import { authService } from '@/features/auth/auth.service';
 import { useT } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { DueCard } from '@/features/payment/components/DueCard';
+import { SupportEntryButton } from '@/features/support/components/SupportEntryButton';
 import { useMyActivity } from '../hooks/useMyActivity';
 import { useProfileForm } from '../hooks/useProfileForm';
 import { ActivityCard } from './ActivityCard';
@@ -89,6 +90,8 @@ export function ProfileScreen() {
             />
 
             <View className="gap-4 rounded-2xl bg-white p-4">
+              {/* The way into the Support chat, where the web keeps it on the rail. */}
+              <SupportEntryButton />
               <LanguageToggle />
               <Button label={t('Log out')} variant="outline" onPress={() => void signOut()} />
             </View>

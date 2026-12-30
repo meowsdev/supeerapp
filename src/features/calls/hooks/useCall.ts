@@ -77,7 +77,10 @@ export function useScopeCall(scope: CallScope, scopeId: string | null | undefine
 }
 
 /** Mounted once for the signed-in person: listens for incoming calls and every call event on the socket. */
-export function useCallSignals(userId: string | null | undefined, onLogged?: (scopeId: string) => void) {
+export function useCallSignals(
+  userId: string | null | undefined,
+  onLogged?: (scope: string, scopeId: string) => void
+) {
   useEffect(() => {
     if (!userId) return;
     const socket = getSocket();
@@ -85,7 +88,7 @@ export function useCallSignals(userId: string | null | undefined, onLogged?: (sc
 
     // A call ended and its history line is in the chat now: that chat refreshes.
     const handleLogged = ({ scope, scopeId }: { scope: string; scopeId: string }) => {
-      if (scope === 'ORDER') onLogged?.(scopeId);
+      onLogged?.(scope, scopeId);
     };
     socket.on(CALL_EVENTS.logged, handleLogged);
 

@@ -1,6 +1,7 @@
 import type { Socket } from 'socket.io-client';
 import type { MediaStream } from 'react-native-webrtc';
 import { initialCallState, useCallStore, type PeerLinkState } from '@/store/useCallStore';
+import { toast } from '@/lib/toast';
 import { CallMesh } from './call-mesh';
 import { iceServers, openMedia, type IceServer } from './call-media';
 import { applyScopeUpdate } from './call-scopes';
@@ -167,8 +168,24 @@ class CallEngine {
     set((state) => ({ incoming: [...state.incoming.filter((one) => one.id !== call.id), call] }));
   };
 
-  private onRingStop = ({ callId }: CallRingStopEvent) => {
+  private onRingStop = ({ callId, reason }: CallRingStopEvent) => {
+    const missed = get().incoming.find((one) => one.id === callId);
     set((state) => ({ incoming: state.incoming.filter((one) => one.id !== callId) }));
+    // Not picked up in time, but the group call goes on: offer to join, as the web does (the chat's bar says the same).
+    if (reason === 'timeout' && missed?.mode === 'GROUP' && get().call?.id !== callId) {
+      toast.show({
+        lead: 'Missed call',
+        body: 'The call is still running — {where}',
+        values: { where: missed.title },
+        duration: 15_000,
+        action: {
+          label: 'Join',
+          onPress: () => {
+            void this.join(missed).catch((error: Error) => toast.error(error.message));
+          },
+        },
+      });
+    }
   };
 
   private onParticipantJoined = ({ callId, participant, call }: CallJoinedEvent) => {
@@ -249,6 +266,7 @@ class CallEngine {
       cameraOff: media.noCamera || !withVideo,
       noCamera: media.noCamera,
     });
+    if (media.noCamera) toast.info('The camera could not start; the call is audio only');
   }
 
   private enterCall(call: CallSummary, peers: CallParticipant[]) {

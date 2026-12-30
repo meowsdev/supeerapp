@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui';
 import { useT } from '@/lib/i18n';
 import { useCallStore } from '@/store/useCallStore';
+import { useRingTone } from '../call-ringtone';
 import { ActiveCallCard, MinimizedCallBar } from './ActiveCallCard';
 import { IncomingCallCard } from './IncomingCallCard';
 
@@ -23,6 +24,13 @@ export function CallOverlay() {
 
   const ringing = incoming.at(-1) ?? null;
   const isInCall = Boolean(call) && status !== 'idle' && status !== 'ended';
+
+  /*
+   * The phone rings: the ring tone for a call coming in (not while already on
+   * one, where the card alone is enough), the ringback while mine goes out and
+   * nobody has answered yet. Silence as soon as either is settled.
+   */
+  useRingTone(ringing && !isInCall ? 'incoming' : status === 'outgoing' ? 'outgoing' : null);
 
   if (!ringing && status === 'idle') return null;
 
@@ -47,7 +55,7 @@ export function CallOverlay() {
       ) : null}
 
       {/* While in a call a second one still shows, so it can be declined. */}
-      {ringing ? <IncomingCallCard call={ringing} buzz={!isInCall} /> : null}
+      {ringing ? <IncomingCallCard call={ringing} /> : null}
     </View>
   );
 }

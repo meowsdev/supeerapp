@@ -3,6 +3,7 @@ import '../../global.css';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { LoadingScreen } from '@/components/layout';
+import { ImageViewerHost, ToastHost } from '@/components/ui';
 import { CallHost } from '@/features/calls/components/CallHost';
 import { ScheduleSheetHost } from '@/features/order-placement/components/ScheduleSheetHost';
 import { useAppBootstrap } from '@/hooks/useAppBootstrap';
@@ -35,6 +36,7 @@ function RootNavigator() {
         <Stack.Screen name="order/[id]" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="due" />
+        <Stack.Screen name="support" />
       </Stack>
 
       {/* Tap to Schedule, from any screen: one picker for the whole app. */}
@@ -42,6 +44,12 @@ function RootNavigator() {
 
       {/* Calls: the ring and the call card, above every screen. */}
       <CallHost />
+
+      {/* A tapped chat photo, full screen with zoom. */}
+      <ImageViewerHost />
+
+      {/* Every popup message, bottom of the screen: the app's one toaster. */}
+      <ToastHost />
     </>
   );
 }

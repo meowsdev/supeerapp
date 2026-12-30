@@ -1,6 +1,8 @@
-import { View } from 'react-native';
-import { AppText, RemotePicture } from '@/components/ui';
+import { Pressable, View } from 'react-native';
+import { AppText, RemotePicture, VoiceMessagePlayer } from '@/components/ui';
 import { formatTime } from '@/lib/format';
+import { isUploadPath } from '@/lib/media-url';
+import { openImageViewer } from '@/store/useImageViewerStore';
 import type { ChatMessage } from '../order-chat.types';
 
 /** WhatsApp gives each person in a group their own name colour, always the same one. */
@@ -12,8 +14,9 @@ const nameColor = (senderId: string) => {
 };
 
 /**
- * A typed message or a photo: mine on the right, theirs on the left with the
- * sender's name above it, as on the web.
+ * One message of an order's chat: words, a photo or a voice message — the
+ * same three the web draws. Mine on the right, theirs on the left with the
+ * sender's name above it. A photo opens full screen when it is tapped.
  */
 export function MessageBubble({
   message,
@@ -26,6 +29,9 @@ export function MessageBubble({
   roleLabel?: string;
 }) {
   const name = message.sender?.displayName || message.sender?.name;
+  // Only our own uploads are shown: the backend accepts no other path for these.
+  const photo = message.type === 'IMAGE' && isUploadPath(message.fileUrl, 'chat-images');
+  const voice = message.type === 'AUDIO' && isUploadPath(message.fileUrl, 'voice-messages');
 
   return (
     <View
@@ -44,13 +50,18 @@ export function MessageBubble({
         </View>
       ) : null}
 
-      {message.type === 'IMAGE' && message.fileUrl ? (
-        <View className={message.text ? 'mb-1' : ''}>
+      {voice ? <VoiceMessagePlayer fileUrl={message.fileUrl!} isMine={isMine} /> : null}
+
+      {photo ? (
+        <Pressable
+          onPress={() => openImageViewer(message.fileUrl!)}
+          className={message.text ? 'mb-1' : ''}
+        >
           <RemotePicture source={message.fileUrl} size={220} height={220} rounded={8} />
-        </View>
+        </Pressable>
       ) : null}
 
-      {message.text ? <AppText variant="body">{message.text}</AppText> : null}
+      {message.text && !voice ? <AppText variant="body">{message.text}</AppText> : null}
 
       <AppText variant="caption" className="mt-0.5 text-right text-muted">
         {formatTime(message.createdAt)}
