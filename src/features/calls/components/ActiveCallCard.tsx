@@ -30,7 +30,7 @@ export function ActiveCallCard({ call }: { call: CallSummary }) {
           </AppText>
           <AppText variant="caption" className="text-muted">
             {statusLine}
-            {call.mode === 'GROUP' ? ` · ${count} ${t('people')}` : ''}
+            {call.mode === 'GROUP' ? ` · ${count} ${t(count === 1 ? 'person' : 'people')}` : ''}
           </AppText>
         </View>
         <Pressable
@@ -67,7 +67,7 @@ export function MinimizedCallBar({ call }: { call: CallSummary }) {
         </AppText>
         <AppText variant="caption" className="text-muted">
           {statusLine}
-          {call.mode === 'GROUP' ? ` · ${count} ${t('people')}` : ''}
+          {call.mode === 'GROUP' ? ` · ${count} ${t(count === 1 ? 'person' : 'people')}` : ''}
         </AppText>
       </Pressable>
       <Pressable
