@@ -1,14 +1,17 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import {
+  AppStoreIcon,
   Call02Icon,
   Clock01Icon,
   Location01Icon,
   Mail01Icon,
+  PlayStoreIcon,
 } from '@hugeicons/core-free-icons';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Pressable, View } from 'react-native';
-import { AppText, Button, StarRow } from '@/components/ui';
+import { AppText, Avatar, Button, StarRow } from '@/components/ui';
+import { formatDate } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
 import { useSitePage } from '@/features/site-pages/hooks/useSitePage';
@@ -121,6 +124,59 @@ export function CompanyContactCard() {
   );
 }
 
+/** Which store the review was left on, as master-web names and marks it. */
+const SOURCE_LABEL = { PLAY_STORE: 'Google Play', APP_STORE: 'App Store' } as const;
+const SOURCE_ICON = { PLAY_STORE: PlayStoreIcon, APP_STORE: AppStoreIcon } as const;
+
+/**
+ * One store review: who wrote it, their stars, which store it came from and when.
+ *
+ * The person's picture and the store were coming from the backend all along and
+ * simply were not drawn here, so every review looked the same and nobody could
+ * tell Google Play from the App Store (owner, 2026-12-31). master-web's own card
+ * (`CompanyInfoView`) already read this way; this is the same card on a phone.
+ */
+function CompanyReviewCard({ review }: { review: CompanyReview }) {
+  // "Google Play" and "App Store" are the stores' own names, so they are not translated.
+  const source = SOURCE_LABEL[review.source] ?? review.source;
+
+  return (
+    <View className="gap-2.5 rounded-2xl border border-line bg-white p-4">
+      <View className="flex-row items-start gap-2.5">
+        <Avatar
+          name={review.reviewerName}
+          photoUrl={review.reviewerPhotoUrl}
+          seed={review.id}
+          size={40}
+        />
+
+        <View className="min-w-0 flex-1 gap-0.5">
+          <View className="flex-row items-center gap-1.5">
+            <AppText variant="bodyStrong" numberOfLines={1} className="min-w-0 flex-1">
+              {review.reviewerName}
+            </AppText>
+            <StarRow rating={review.rating} size={12} />
+          </View>
+
+          <View className="flex-row items-center gap-1.5">
+            <HugeiconsIcon
+              icon={SOURCE_ICON[review.source] ?? PlayStoreIcon}
+              size={13}
+              color={colors.muted}
+              strokeWidth={1.8}
+            />
+            <AppText variant="caption" numberOfLines={1} className="min-w-0 flex-1 text-muted">
+              {`${source} \u00b7 ${formatDate(review.reviewedAt)}`}
+            </AppText>
+          </View>
+        </View>
+      </View>
+
+      <AppText variant="body">{review.text}</AppText>
+    </View>
+  );
+}
+
 /** The store reviews an admin copied in, with their average above them. */
 export function CompanyReviews({ reviews }: { reviews: CompanyReview[] }) {
   if (reviews.length === 0) return null;
@@ -136,15 +192,7 @@ export function CompanyReviews({ reviews }: { reviews: CompanyReview[] }) {
         </View>
       </View>
       {reviews.map((review) => (
-        <View key={review.id} className="gap-2 rounded-2xl border border-line bg-white p-4">
-          <View className="flex-row items-center gap-2">
-            <AppText variant="bodyStrong" numberOfLines={1} className="flex-1">
-              {review.reviewerName}
-            </AppText>
-            <StarRow rating={review.rating} size={12} />
-          </View>
-          <AppText variant="body">{review.text}</AppText>
-        </View>
+        <CompanyReviewCard key={review.id} review={review} />
       ))}
     </View>
   );

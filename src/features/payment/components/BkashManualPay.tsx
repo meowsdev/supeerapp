@@ -4,7 +4,7 @@ import { AppText, Button } from '@/components/ui';
 import { formatAmount } from '@/lib/format';
 import { toApiFailure } from '@/lib/api-error';
 import { useT } from '@/lib/i18n';
-import { latestProof, useMyPayments, useSubmitProof } from '../hooks/useManualPayment';
+import { useLatestProof, useSubmitProof } from '../hooks/useManualPayment';
 import type { ManualPaymentPurpose } from '../payment.types';
 import { BkashNumberCard } from './BkashNumberCard';
 import { ProofForm, isProofReady, type ProofFields } from './ProofForm';
@@ -40,8 +40,7 @@ export function BkashManualPay({
 }: Props) {
   const t = useT();
   const [fields, setFields] = useState<ProofFields>(EMPTY);
-  const { data: myPayments } = useMyPayments(orderId);
-  const latest = latestProof(myPayments, purpose, orderId);
+  const latest = useLatestProof(purpose, orderId);
 
   const submit = useSubmitProof(orderId, () => {
     setFields(EMPTY);

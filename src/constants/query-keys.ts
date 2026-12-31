@@ -20,6 +20,8 @@ export const queryKeys = {
     scheduleHours: ['orders', 'schedule-hours'] as const,
     /** A digital order's handed-over work. */
     deliveries: (id: string) => ['orders', 'deliveries', id] as const,
+    /** The parts and costs of a finished job, and where each claim stands. */
+    expenseClaims: (id: string) => ['orders', 'expense-claims', id] as const,
     /** Every move this order's status made. */
     specialists: (orderId: string) => ['orders', orderId, 'specialists'] as const,
     statusLog: (id: string) => ['orders', 'status-log', id] as const,
@@ -115,6 +117,8 @@ export const queryKeys = {
     activity: ['profile', 'activity'] as const,
     /** The partner's share link and what it brought in, over that many days. */
     marketing: (days: number) => ['profile', 'marketing', days] as const,
+    /** What the partner wrote on their own public page (owner, 2027-01-01). */
+    myPage: () => ['profile', 'my-page'] as const,
     /** The services a worker offers, and the upazilas they travel to. */
     skills: ['profile', 'skills'] as const,
     areas: ['profile', 'areas'] as const,

@@ -3,7 +3,16 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Header, Screen, useRefresh } from '@/components/layout';
-import { AppText, ChipRow, EmptyState, SearchField, Skeleton } from '@/components/ui';
+import {
+  AppText,
+  ChipRow,
+  EmptyState,
+  ROW_GAP,
+  ROW_GUTTER,
+  SearchField,
+  Skeleton,
+  placeInStack,
+} from '@/components/ui';
 import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
@@ -86,10 +95,26 @@ export function NotificationsScreen() {
 
   return (
     <Screen padded={false} edges={['top']}>
-      <Header
-        title="Notifications"
-        showBack
-        right={
+      <Header title="Notifications" showBack />
+
+      <View className="px-4 pb-2">
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder="Search notifications..."
+        />
+      </View>
+
+      {/*
+        "Mark all read" sits at the end of the filter row, not in the title bar (owner, 2026-12-31):
+        it acts on the list, so it belongs with the things that choose what the list shows.
+      */}
+      <ChipRow
+        items={chips}
+        activeId={filter}
+        onSelect={(id) => setFilter(id as NotificationFilter | undefined)}
+        loading={feed.isLoading}
+        trailing={
           feed.unreadCount > 0 ? (
             <Pressable
               onPress={() => markAllRead.mutate()}
@@ -104,25 +129,10 @@ export function NotificationsScreen() {
         }
       />
 
-      <View className="px-4 pb-2">
-        <SearchField
-          value={search}
-          onChange={setSearch}
-          placeholder="Search notifications..."
-        />
-      </View>
-
-      <ChipRow
-        items={chips}
-        activeId={filter}
-        onSelect={(id) => setFilter(id as NotificationFilter | undefined)}
-        loading={feed.isLoading}
-      />
-
       {feed.isLoading ? (
-        <View className="mx-2 gap-2">
+        <View style={{ paddingHorizontal: ROW_GUTTER, gap: ROW_GAP }}>
           {[0, 1, 2].map((key) => (
-            <Skeleton key={key} className="h-20 w-full rounded-2xl" />
+            <Skeleton key={key} className="h-[104px] w-full rounded-[4px]" />
           ))}
         </View>
       ) : feed.isError ? (
@@ -132,29 +142,30 @@ export function NotificationsScreen() {
           onAction={reload}
         />
       ) : (
-        // One white card holding every row, the same shape as the order list.
-        <View className="mx-2 flex-1 overflow-hidden rounded-2xl bg-white">
-          <FlashList
-            data={shown}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <NotificationRow item={item} onPress={open} />}
-            refreshControl={refreshControl}
-            contentContainerStyle={{ paddingBottom: 16 }}
-            ItemSeparatorComponent={() => <View className="h-px bg-field" />}
-            onEndReached={feed.loadMore}
-            onEndReachedThreshold={0.4}
-            ListFooterComponent={
-              feed.hasMore ? (
-                <View className="py-4">
-                  <ActivityIndicator color={colors.primary} />
-                </View>
-              ) : null
-            }
-            ListEmptyComponent={
-              <EmptyState title={items.length === 0 ? 'No notification yet.' : 'Nothing matched.'} />
-            }
-          />
-        </View>
+        /* The stack every list in this app wears: 10px of canvas each side, rows 2px apart,
+           only the two ends of the block rounded (`stacked-rows`). */
+        <FlashList
+          data={shown}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item, index }) => (
+            <NotificationRow item={item} onPress={open} place={placeInStack(index, shown.length)} />
+          )}
+          refreshControl={refreshControl}
+          contentContainerStyle={{ paddingHorizontal: ROW_GUTTER, paddingBottom: 16 }}
+          ItemSeparatorComponent={() => <View style={{ height: ROW_GAP }} />}
+          onEndReached={feed.loadMore}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={
+            feed.hasMore ? (
+              <View className="py-4">
+                <ActivityIndicator color={colors.primary} />
+              </View>
+            ) : null
+          }
+          ListEmptyComponent={
+            <EmptyState title={items.length === 0 ? 'No notification yet.' : 'Nothing matched.'} />
+          }
+        />
       )}
     </Screen>
   );

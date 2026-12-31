@@ -46,11 +46,20 @@ export function useOrderChat(orderId: string, enabled = true) {
     await Promise.all([order.refetch(), conversation.refetch(), chat.refetch()]);
   };
 
+  /*
+   * 403, not a fault: the order was given to someone else, or this account is no longer on it.
+   * Telling the two apart is what stops the screen offering "Try again" for something that will
+   * never succeed (owner's log, 2026-12-31).
+   */
+  const status = (order.error as { response?: { status?: number } } | null)?.response?.status;
+
   return {
     order: order.data,
     messages: chat.messages,
     isLoading: order.isLoading || conversation.isPending,
     isError: order.isError,
+    /** The server read the session and still said no. */
+    isForbidden: status === 403 || status === 404,
     /** No conversation exists for this order yet. */
     hasNoChat: conversation.isError,
     send: chat.send,

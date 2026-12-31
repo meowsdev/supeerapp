@@ -100,9 +100,7 @@ export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
               <Pressable
                 key={route.key}
                 onPress={() => navigateToTab(route.key)}
-                className={`flex-1 items-center justify-center gap-0.5 rounded-full ${
-                  tab.comingSoon ? "opacity-40" : ""
-                }`}
+                className="flex-1 items-center justify-center gap-0.5 rounded-full"
               >
                 {/* The pill fades in behind the chosen tab instead of appearing. */}
                 {focused ? (

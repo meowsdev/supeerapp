@@ -1,10 +1,8 @@
-import { HugeiconsIcon } from '@hugeicons/react-native';
-import { ChartLineData01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { ChartLineData01Icon } from '@hugeicons/core-free-icons';
 import { View } from 'react-native';
-import { AppText, SectionCard, Skeleton, StatTile } from '@/components/ui';
+import { AppText, Avatar, SectionCard, Skeleton, StarRow, StatTile } from '@/components/ui';
 import { formatAmount, formatDate } from '@/lib/format';
 import { useT } from '@/lib/i18n';
-import { colors } from '@/theme';
 import type { MyActivity } from '../profile.types';
 
 type Props = {
@@ -17,6 +15,10 @@ type Props = {
 /**
  * What this person has done here, exactly as the web's profile panel shows it:
  * the three figures, then the reviews the other side left them.
+ *
+ * A review reads as the person who wrote it (owner's screen, 2026-12-31): their circle and name, the day
+ * under it, the stars on the right, and what they wrote below. The backend sends no photo with a review,
+ * so the circle is their initial — the same letter the rest of the app draws for someone without one.
  */
 export function ActivityCard({ activity, loading = false, earns = false }: Props) {
   const t = useT();
@@ -49,18 +51,26 @@ export function ActivityCard({ activity, loading = false, earns = false }: Props
         <>
           <AppText variant="label">{t('Reviews')}</AppText>
 
-          {activity.reviews.map((review) => (
-            <View key={review.reviewId ?? review.orderId} className="gap-1 rounded-xl bg-surface p-3">
-              <AppText variant="bodyStrong">{review.fromName ?? t('A client')}</AppText>
-              <View className="flex-row items-center gap-1.5">
-                <HugeiconsIcon icon={StarIcon} size={13} color={colors.star} fill={colors.star} />
-                <AppText variant="caption">
-                  {`${review.rating.toFixed(1)} · ${review.referenceCode} · ${formatDate(review.createdAt)}`}
-                </AppText>
+          {activity.reviews.map((review) => {
+            const who = review.fromName?.trim() || t('A client');
+            return (
+              <View key={review.reviewId ?? review.orderId} className="gap-2 rounded-xl bg-field p-3">
+                <View className="flex-row items-center gap-2.5">
+                  <Avatar name={who} seed={review.orderId} size={36} />
+                  <View className="min-w-0 flex-1">
+                    <AppText variant="bodyStrong" numberOfLines={1}>
+                      {who}
+                    </AppText>
+                    <AppText variant="caption" className="text-muted">
+                      {formatDate(review.createdAt)}
+                    </AppText>
+                  </View>
+                  <StarRow rating={review.rating} size={16} />
+                </View>
+                {review.comment ? <AppText variant="body">{review.comment}</AppText> : null}
               </View>
-              {review.comment ? <AppText variant="body">{review.comment}</AppText> : null}
-            </View>
-          ))}
+            );
+          })}
         </>
       ) : null}
     </SectionCard>

@@ -1,5 +1,7 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
+import { queryKeys } from '@/constants/query-keys';
 import { getSocket } from '@/lib/socket';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ensureNotificationChannel, ensureNotificationPermission } from '../push';
@@ -21,6 +23,23 @@ const NOTIFICATION_EVENT = 'notification';
 export function useNotificationAlerts(): void {
   const signedIn = useAuthStore((state) => state.status) === 'signedIn';
   const refresh = useRefreshNotifications();
+  const queryClient = useQueryClient();
+
+  /*
+   * News about an order is the only live word the app gets about the order itself. An extra-cost request, a
+   * schedule change, an answer to one, a status move: the backend saves it, tells the people it concerns with
+   * `notification`, and emits nothing else — no chat message, no event of its own. So the screen has to read
+   * the order again here, or the request only shows up when the person leaves the order and comes back, which
+   * is exactly what the owner saw (owner, 2026-12-31).
+   *
+   * Every order query key begins with `['orders']`, so one line covers the order, its quotes, its extra
+   * costs, its schedule changes, its status log and the lists it appears in — and react-query refetches only
+   * the ones actually on screen.
+   */
+  const refreshOrders = useCallback(
+    () => void queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+    [queryClient]
+  );
 
   useEffect(() => {
     if (!signedIn) return;
@@ -28,6 +47,7 @@ export function useNotificationAlerts(): void {
 
     const onNotification = (item: AppNotification) => {
       refresh();
+      if (item.orderId) refreshOrders();
       void Notifications.scheduleNotificationAsync({
         content: {
           title: item.title,
@@ -39,15 +59,20 @@ export function useNotificationAlerts(): void {
       }).catch(() => undefined);
     };
 
+    // Whatever arrived while the connection was down is counted, and read again, as soon as it is back.
+    const onConnect = () => {
+      refresh();
+      refreshOrders();
+    };
+
     socket.on(NOTIFICATION_EVENT, onNotification);
-    // Whatever arrived while the connection was down is counted as soon as it is back.
-    socket.on('connect', refresh);
+    socket.on('connect', onConnect);
 
     return () => {
       socket.off(NOTIFICATION_EVENT, onNotification);
-      socket.off('connect', refresh);
+      socket.off('connect', onConnect);
     };
-  }, [signedIn, refresh]);
+  }, [signedIn, refresh, refreshOrders]);
 
   /*
    * The channel and the permission, once they are signed in. Both are needed

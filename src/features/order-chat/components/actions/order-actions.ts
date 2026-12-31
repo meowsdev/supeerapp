@@ -14,6 +14,7 @@ import type { IconSvgElement } from '@hugeicons/react-native';
 import type { ApiOrder } from '@/features/orders/orders.types';
 import type { Role } from '@/types/role.types';
 import { canAskRevision, openRevision } from '../../revision';
+import { isRunningHold } from '../../follow-up';
 import { canChangeSchedule, scheduleChangeLabel } from '../../schedule-change';
 import {
   awaitsArrival,
@@ -28,6 +29,7 @@ import {
 export type OrderActionKey =
   | 'revision'
   | 'schedule'
+  | 'followUp'
   | 'invoice'
   | 'arrived'
   | 'quote'
@@ -116,6 +118,19 @@ function workerActions(order: ApiOrder, role: Role): OrderAction[] {
     icon: CheckmarkCircle02Icon,
     isEnabled: finish.isEnabled,
   });
+
+  /*
+   * On hold: move the follow-up with the client. It is the worker's own, not something to ask the office for --
+   * a missed follow-up costs them ranking and hands the order to a counselor (owner, 2026-12-08).
+   */
+  if (isRunningHold(order)) {
+    actions.push({
+      key: 'followUp',
+      label: 'Change the follow-up time',
+      icon: Calendar03Icon,
+      isEnabled: true,
+    });
+  }
 
   // Only a partner picks who of their team does the job.
   if (role === 'PARTNER') {

@@ -5,8 +5,8 @@ import type { UsernameState } from '../../hooks/useUsernameCheck';
 
 /**
  * The number as the person types it here: the local 11 digits, without +88.
- * It is their own, so it is never masked — the backend only hides other people's
- * (`protectContactDetails` leaves the viewer's own alone).
+ * Whole, because this is where it is read and changed; the profile at rest hides its middle
+ * (`maskPhone`, owner's screen 2026-12-31).
  */
 const localPhone = (phone: string) => phone.replace(/\D/g, '').replace(/^88/, '');
 
@@ -17,8 +17,6 @@ type Props = {
   onUsername: (value: string) => void;
   usernameState: UsernameState;
   phone: string;
-  /** The profile being looked at rather than filled in. */
-  readOnly?: boolean;
 };
 
 /** Who they are. The number is the one they just verified, so it is read-only. */
@@ -30,7 +28,6 @@ export function PersonalCard(props: Props) {
         tone="form"
         value={props.name}
         onChangeText={props.onName}
-        editable={!props.readOnly}
         placeholder="Full Name"
         autoCapitalize="words"
       />
@@ -44,16 +41,13 @@ export function PersonalCard(props: Props) {
         autoCapitalize="none"
         autoCorrect={false}
         maxLength={20}
-        editable={!props.readOnly}
         leading={
           <AppText variant="body" className="pr-0.5 text-muted">
             @
           </AppText>
         }
-        trailing={props.readOnly ? null : <UsernameTick state={props.usernameState} />}
-        error={
-          !props.readOnly && props.usernameState === 'taken' ? 'That username is taken' : undefined
-        }
+        trailing={<UsernameTick state={props.usernameState} />}
+        error={props.usernameState === 'taken' ? 'That username is taken' : undefined}
       />
 
       <Input

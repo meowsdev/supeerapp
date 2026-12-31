@@ -13,8 +13,6 @@ export type TabDefinition = {
   title: string;
   /** Which of the owner's two drawings this tab wears (`TabIcon`). */
   icon: TabIconName;
-  /** Shown, but faded: the screen behind it is not built yet. */
-  comingSoon?: boolean;
   /** The unread count this tab carries on its corner. */
   badge?: 'messages';
   /**
@@ -35,7 +33,9 @@ export const TABS: readonly TabDefinition[] = [
   { name: 'orders', title: 'Orders', icon: 'orders' },
   { name: 'inbox', title: 'Inbox', icon: 'inbox', badge: 'messages' },
   { name: 'wallet', title: 'Wallet', icon: 'wallet', onlyFor: ['PARTNER'] },
-  { name: 'shop', title: 'Shop', icon: 'shop', comingSoon: true },
+  /* Shop looks like any other tab; what is not built yet is said by the screen it opens
+     (`MarketplaceSoonScreen`), not by a faded mark on the bar (owner, 2027-01-01). */
+  { name: 'shop', title: 'Shop', icon: 'shop' },
 ];
 
 /** Whether this person's tab bar has that tab. A guest is in no role. */

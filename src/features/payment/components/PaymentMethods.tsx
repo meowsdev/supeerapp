@@ -22,6 +22,11 @@ type Props = {
   tipAmount?: number;
   submitLabel?: string;
   onDone?: () => void;
+  /**
+   * Why the gateway cannot take this particular payment, in the payer's words. Given, SSLCommerz is not
+   * offered and the sentence is shown instead — better than a choice the server is going to refuse.
+   */
+  gatewayOffReason?: string | null;
 };
 
 const METHODS = [
@@ -56,6 +61,7 @@ export function PaymentMethods({
   tipAmount = 0,
   submitLabel,
   onDone,
+  gatewayOffReason,
 }: Props) {
   const t = useT();
   const total = amount + tipAmount;
@@ -78,10 +84,22 @@ export function PaymentMethods({
     />
   );
 
-  const canPayOnline = Boolean(isGatewayOn && orderId && purpose !== 'PARTNER_DUE' && total >= 1);
+  const canPayOnline = Boolean(
+    isGatewayOn && orderId && purpose !== 'PARTNER_DUE' && total >= 1 && !gatewayOffReason
+  );
 
   // Nothing to choose: the bKash form on its own, as it has always been.
-  if (!canPayOnline || isProofWaiting) return manualCard;
+  if (!canPayOnline || isProofWaiting) {
+    if (!gatewayOffReason || isProofWaiting) return manualCard;
+    return (
+      <View className="gap-2.5">
+        <AppText variant="caption" className="text-muted">
+          {t(gatewayOffReason)}
+        </AppText>
+        {manualCard}
+      </View>
+    );
+  }
 
   if (isManualOpen) {
     return (

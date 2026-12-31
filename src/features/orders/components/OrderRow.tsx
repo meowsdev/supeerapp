@@ -68,7 +68,7 @@ export function OrderRow({ order }: { order: OrderSummary }) {
         </View>
       </Pressable>
 
-      {order.offer ? <OfferActions orderId={order.id} offer={order.offer} /> : null}
+      {order.offer ? <OfferActions order={order} offer={order.offer} /> : null}
     </View>
   );
 }

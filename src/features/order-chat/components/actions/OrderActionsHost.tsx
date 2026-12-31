@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useOrderReceipt } from '@/features/invoice/hooks/useOrderReceipt';
 import type { ApiOrder } from '@/features/orders/orders.types';
 import type { Role } from '@/types/role.types';
+import { FollowUpSheet } from './FollowUpSheet';
 import { OrderActionsSheet } from './OrderActionsSheet';
 import { RevisionRequestSheet } from './RevisionRequestSheet';
 import { ScheduleChangeSheet } from './ScheduleChangeSheet';
@@ -52,6 +53,12 @@ export function OrderActionsHost({
       <ScheduleChangeSheet
         order={order}
         open={action === 'schedule'}
+        onClose={() => setAction(null)}
+      />
+
+      <FollowUpSheet
+        order={order}
+        open={action === 'followUp'}
         onClose={() => setAction(null)}
       />
 

@@ -9,18 +9,19 @@ import type { useProfileForm } from '../hooks/useProfileForm';
 
 type Props = {
   form: ReturnType<typeof useProfileForm>;
-  /** The same fields, locked: what the profile shows before Edit is pressed. */
-  readOnly?: boolean;
-  /** Sits on the photo's corner: the pencil that starts editing, or the ✕ that stops. */
+  /** Sits on the photo's corner: the ✕ that leaves the edit. */
   photoAction?: React.ReactNode;
 };
 
 /**
- * The person's details, in one place. Complete profile and Edit profile are
- * the same fields in the same order, so nothing moves between the screen that
- * asks for them and the screen that shows them back.
+ * The person's details being **filled in**: Complete profile and Edit profile are the same fields in the
+ * same order, so nothing moves between the screen that asks for them and the screen that changes them.
+ *
+ * The profile at rest is not this (owner, 2026-12-31): it is `ProfileFacts`, which shows the same labels
+ * as plain values. A locked copy of this form used to stand in for it, and it read as a form nobody could
+ * fill in — so nothing here is ever disabled any more.
  */
-export function ProfileForm({ form, readOnly = false, photoAction }: Props) {
+export function ProfileForm({ form, photoAction }: Props) {
   const t = useT();
   const photo = useProfilePhoto();
 
@@ -28,7 +29,7 @@ export function ProfileForm({ form, readOnly = false, photoAction }: Props) {
     <>
       <ProfilePhotoPicker
         photoUrl={form.user?.profilePhoto}
-        onPick={readOnly ? undefined : photo.pick}
+        onPick={photo.pick}
         busy={photo.busy}
         action={photoAction}
       />
@@ -48,7 +49,6 @@ export function ProfileForm({ form, readOnly = false, photoAction }: Props) {
         onUsername={form.set.setUsername}
         usernameState={form.usernameState}
         phone={form.user?.mobileNumber ?? ''}
-        readOnly={readOnly}
       />
 
       <AddressCard
@@ -58,10 +58,9 @@ export function ProfileForm({ form, readOnly = false, photoAction }: Props) {
         onUpazila={form.set.setUpazilaId}
         address={form.values.address}
         onAddress={form.set.setAddress}
-        readOnly={readOnly}
       />
 
-      {form.error && !readOnly ? (
+      {form.error ? (
         <View>
           <AppText variant="caption" className="text-danger">
             {form.error}

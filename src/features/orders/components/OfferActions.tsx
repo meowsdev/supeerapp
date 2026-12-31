@@ -5,8 +5,9 @@ import { PayDueSheet } from '@/features/earnings/components/PayDueSheet';
 import { useWallet } from '@/features/earnings/hooks/useWallet';
 import { formatAmount } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useMyOrders } from '../hooks/useMyOrders';
 import { useOfferActions } from '../hooks/useOfferActions';
-import type { OrderOffer } from '../orders.types';
+import { sameSlotCount, type OrderOffer, type OrderSummary } from '../orders.types';
 import { OfferCountdown } from './OfferCountdown';
 
 /**
@@ -21,11 +22,14 @@ import { OfferCountdown } from './OfferCountdown';
  * An unpaid due blocks new work — the backend refuses the accept anyway — so
  * Accept becomes "Pay due" until the wallet is clear.
  */
-export function OfferActions({ orderId, offer }: { orderId: string; offer: OrderOffer }) {
+export function OfferActions({ order, offer }: { order: OrderSummary; offer: OrderOffer }) {
   const t = useT();
-  const { accept, decline, isBusy } = useOfferActions(orderId);
+  const { accept, decline, isBusy } = useOfferActions(order.id);
   const { dueAmount, isCompanyEmployee } = useWallet();
   const [payOpen, setPayOpen] = useState(false);
+  // The very list this row came from, so counting the clashes costs no request of its own.
+  const { data: myOrders } = useMyOrders();
+  const clashes = sameSlotCount(order, myOrders ?? []);
   // A company employee is never blocked for a due (docs/permanent-partners.md).
   const blocked = dueAmount > 0 && !isCompanyEmployee;
 
@@ -36,6 +40,14 @@ export function OfferActions({ orderId, offer }: { orderId: string; offer: Order
           {t(
             'The last worker did not arrive in time, so an admin is giving you this order. Accept and the arrival clock starts now.'
           )}
+        </AppText>
+      ) : null}
+
+      {clashes > 0 ? (
+        <AppText variant="caption" className="rounded-lg bg-warning-soft px-2.5 py-1.5 text-warning">
+          {`${t('You already have')} ${clashes} ${t(
+            'more orders on this day at this time. You can still take it, but you have to reach each one on time, or every one of them counts as late.'
+          )}`}
         </AppText>
       ) : null}
 

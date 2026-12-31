@@ -9,25 +9,21 @@ import { queryKeys } from '@/constants/query-keys';
 import { authService } from '@/features/auth/auth.service';
 import { useT } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
-import { DueCard } from '@/features/payment/components/DueCard';
-import { SupportEntryButton } from '@/features/support/components/SupportEntryButton';
-import { SwitchAccountRow } from '@/features/switch-account/components/SwitchAccountRow';
-import { SitePagesSection } from '@/features/site-pages/components/SitePagesSection';
-import { CompanyInfoRow } from '@/features/company/components/CompanyInfoRow';
-import { MarketingCard } from '@/features/profile-marketing/components/MarketingCard';
-import { useMyActivity } from '../hooks/useMyActivity';
 import { useProfileForm } from '../hooks/useProfileForm';
-import { ActivityCard } from './ActivityCard';
-import { OfferingsCard } from './worker/OfferingsCard';
-import { WalletCard } from './worker/WalletCard';
-import { LanguageToggle } from './LanguageToggle';
 import { PanelIconButton } from './PanelIconButton';
 import { ProfileForm } from './ProfileForm';
+import { ProfileView } from './ProfileView';
 
 /**
- * The person's own profile, the way the web's panel has it: their details
- * read-only, what they have done here, and the two settings the app has. The
- * pencil on the photo turns the same fields into the form that saves them.
+ * The person's own profile (owner's screen, 2026-12-31).
+ *
+ * **Two readings of the same details, not two screens.** At rest they are facts — label over value in a
+ * filled stack (`ProfileFacts`), the number with its middle hidden, and no boxes. **Edit** in the header
+ * swaps in `ProfileForm`, which is the very same fields the sign-up asks for and is unchanged: the owner's
+ * word is that editing keeps exactly the inputs it has today.
+ *
+ * The pencil used to sit on the photo's corner and was the only way in. It is now a named button where the
+ * drawing puts it, and the photo is a button only while the form is open.
  */
 export function ProfileScreen() {
   const t = useT();
@@ -37,10 +33,7 @@ export function ProfileScreen() {
   const signOut = useAuthStore((state) => state.signOut);
   const queryClient = useQueryClient();
 
-  const works = role === 'PARTNER' || role === 'SPECIALIST';
-
   const [editing, setEditing] = useState(false);
-  const activity = useMyActivity();
   const form = useProfileForm(() => setEditing(false), !editing);
 
   /** Leaving the edit drops whatever was typed, so the next one starts clean. */
@@ -76,7 +69,22 @@ export function ProfileScreen() {
 
   return (
     <Screen padded={false}>
-      <Header title={editing ? 'Edit profile' : 'Profile'} showBack />
+      <Header
+        title={editing ? 'Edit profile' : 'Profile'}
+        showBack
+        align="left"
+        right={
+          editing ? null : (
+            <Button
+              label={t('Edit')}
+              variant="outline"
+              size="xs"
+              icon={PencilEdit02Icon}
+              onPress={() => setEditing(true)}
+            />
+          )
+        }
+      />
 
       <Refreshable
         onRefresh={async () => {
@@ -85,49 +93,19 @@ export function ProfileScreen() {
         }}
         contentContainerClassName="gap-6 px-4 pb-8 pt-2"
       >
-        <ProfileForm
-          form={form}
-          readOnly={!editing}
-          photoAction={
-            <PanelIconButton
-              icon={editing ? Cancel01Icon : PencilEdit02Icon}
-              label={t(editing ? 'Cancel' : 'Edit profile')}
-              onPress={() => (editing ? stopEditing() : setEditing(true))}
-            />
-          }
-        />
-
-        {editing ? null : (
-          <>
-            {/* Where the web keeps it: ৳X Due and Pay Now beside the profile. */}
-            {works ? <WalletCard /> : <DueCard />}
-
-            {/* A worker's own two lists: what reaches them, and from where. */}
-            {works ? <OfferingsCard /> : null}
-
-            {/* Their public page and what it brought in. A partner's shop window; nobody else has one. */}
-            <MarketingCard isPartner={role === 'PARTNER'} />
-
-            <ActivityCard
-              activity={activity.data}
-              loading={activity.isPending}
-              earns={works}
-            />
-
-            <View className="gap-3 rounded-2xl bg-white p-4">
-              {/* The way into the Support chat, where the web keeps it on the rail. */}
-              <SupportEntryButton />
-              <SwitchAccountRow onBecomePartner={() => router.push('/become-partner')} />
-              <CompanyInfoRow />
-            </View>
-
-            <SitePagesSection />
-
-            <View className="gap-4 rounded-2xl bg-white p-4">
-              <LanguageToggle />
-              <Button label={t('Log out')} variant="outline" onPress={() => void logOut()} />
-            </View>
-          </>
+        {editing ? (
+          <ProfileForm
+            form={form}
+            photoAction={
+              <PanelIconButton
+                icon={Cancel01Icon}
+                label={t('Cancel')}
+                onPress={stopEditing}
+              />
+            }
+          />
+        ) : (
+          <ProfileView form={form} user={user} role={role} onLogOut={() => void logOut()} />
         )}
       </Refreshable>
 

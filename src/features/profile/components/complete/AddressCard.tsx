@@ -9,8 +9,6 @@ type Props = {
   onUpazila: (id: number) => void;
   address: string;
   onAddress: (value: string) => void;
-  /** The profile being looked at rather than filled in. */
-  readOnly?: boolean;
 };
 
 /** Where they are. The same district and upazila lists the order form uses. */
@@ -26,7 +24,6 @@ export function AddressCard(props: Props) {
         value={props.districtId}
         options={districts.map((district) => ({ id: district.id, label: district.name }))}
         onSelect={(id) => props.onDistrict(Number(id))}
-        disabled={props.readOnly}
       />
 
       <SelectField
@@ -36,7 +33,7 @@ export function AddressCard(props: Props) {
         value={props.upazilaId}
         options={upazilas.map((upazila) => ({ id: upazila.id, label: upazila.name }))}
         onSelect={(id) => props.onUpazila(Number(id))}
-        disabled={props.readOnly || props.districtId === null}
+        disabled={props.districtId === null}
       />
 
       <Input
@@ -44,7 +41,6 @@ export function AddressCard(props: Props) {
         tone="form"
         value={props.address}
         onChangeText={props.onAddress}
-        editable={!props.readOnly}
         placeholder="House, road, area in detail"
       />
     </SectionCard>

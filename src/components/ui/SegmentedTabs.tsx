@@ -43,7 +43,15 @@ export function SegmentedTabs<T extends string>({ items, active, onSelect }: Pro
     <View className="mx-2.5 h-[52px] flex-row items-center rounded-full bg-white p-1">
       {items.map((item) => {
         const picked = item.id === active;
-        const half = `h-full flex-1 items-center justify-center rounded-full ${
+        /*
+         * `will-change-variable` is react-native-css's own marker, and it draws nothing. The shadow
+         * on the picked half is built from CSS variables, so a half that gains or loses `shadow-sm`
+         * gains or loses a variable — and the library answers that by resetting the component's
+         * state and re-mounting everything inside it. On the Inbox that meant the whole partner
+         * directory was rebuilt on every tap of a tab. The marker keeps the variable list present
+         * in both states, so only the shadow changes (owner's log, 2026-12-31).
+         */
+        const half = `will-change-variable h-full flex-1 items-center justify-center rounded-full ${
           picked ? 'border border-chip bg-white shadow-sm' : ''
         }`;
         /* A long name ("Home & Field Service") is cut, never allowed to push the chevron out of the half. */

@@ -10,35 +10,30 @@ import {
   useChromeScroll,
   useRefresh,
 } from '@/components/layout';
-import { ChipRow, EmptyState, Fab, SegmentedTabs, Skeleton, type SegmentItem } from '@/components/ui';
+import { ChipRow, EmptyState, Fab, Skeleton } from '@/components/ui';
 import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { useT } from '@/lib/i18n';
 import { can } from '@/lib/permissions';
 import { useAuthStore } from '@/store/useAuthStore';
 import { userRole } from '@/types/user.types';
 import { useMyOrders } from '../hooks/useMyOrders';
-import { useOrderHistory } from '../hooks/useOrderHistory';
 import { ORDER_GROUPS, ORDER_GROUP_LABEL, type OrderGroup } from '../orders.types';
-import { OrderHistoryList } from './OrderHistoryList';
 import { OrderRow } from './OrderRow';
-
-/** Which list the tab shows: the orders on the go, or the ones that are over. */
-type OrdersView = 'LIVE' | 'HISTORY';
-
-const VIEWS: readonly SegmentItem<OrdersView>[] = [
-  { id: 'LIVE', label: 'Orders' },
-  { id: 'HISTORY', label: 'History' },
-];
 
 /**
  * The order list. One screen for Client, Partner and Specialist alike.
  *
- * The header, the two views and the status chips roll away while a long list
- * is read (`CollapsingChrome`), and come back on the way up.
+ * **One list, no Orders / History tabs** (owner, 2026-12-31). They were two
+ * readings of the same orders, and the status chips already carry the split:
+ * Complete is the finished ones. What the History view added over the chip was
+ * the month headings and each month's total, and the owner asked for the tab
+ * to go.
+ *
+ * The header and the status chips roll away while a long list is read
+ * (`CollapsingChrome`), and come back on the way up.
  */
 export function OrdersScreen() {
   const t = useT();
-  const [view, setView] = useState<OrdersView>('LIVE');
   const [group, setGroup] = useState<OrderGroup | undefined>();
   const [search, setSearch] = useState('');
   const signedIn = useIsSignedIn();
@@ -74,9 +69,6 @@ export function OrdersScreen() {
     );
   }, [group, orders, search]);
 
-  // The orders that are over, cut into months. The same search box filters both lists.
-  const history = useOrderHistory(orders, search);
-
   // Browsing needs no account; a list of *your* orders does.
   if (!signedIn) {
     return (
@@ -97,18 +89,12 @@ export function OrdersScreen() {
       <CollapsingChrome>
         <BrandHeader search={search} onSearch={setSearch} placeholder="Search orders..." />
 
-        <View className="pb-1 pt-2">
-          <SegmentedTabs items={VIEWS} active={view} onSelect={setView} />
-        </View>
-
-        {view === 'LIVE' ? (
-          <ChipRow
-            items={chips}
-            activeId={group}
-            onSelect={(id) => setGroup(id as OrderGroup | undefined)}
-            loading={isLoading}
-          />
-        ) : null}
+        <ChipRow
+          items={chips}
+          activeId={group}
+          onSelect={(id) => setGroup(id as OrderGroup | undefined)}
+          loading={isLoading}
+        />
       </CollapsingChrome>
 
       {isLoading ? (
@@ -119,8 +105,6 @@ export function OrdersScreen() {
         </View>
       ) : isError ? (
         <EmptyState title="Could not load your orders" actionLabel="Try again" onAction={reload} />
-      ) : view === 'HISTORY' ? (
-        <OrderHistoryList rows={history} refreshControl={refreshControl} scroll={chromeScroll} />
       ) : (
         // One white card holding every row, with the canvas showing down both
         // sides and a hairline of canvas between the rows (owner's screen).

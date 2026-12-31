@@ -115,6 +115,12 @@ export type ApiOrder = {
   /** What is still owed on this order. The one number that says money is due. */
   dueAmount?: string | number | null;
   advancePaid?: string | number | null;
+  /**
+   * What the client actually paid in cash on an order that was then cancelled. A cancelled job's costs are
+   * measured against this, not against `totalPrice`, which is ৳0 on a custom order cancelled before its price
+   * was ever set.
+   */
+  cancelPaidAmount?: string | number | null;
   /** PENDING, PARTIAL, PAID or REFUNDED, as the backend writes it. */
   paymentStatus?: string | null;
   /** A custom order with no agreed price yet: there is no bill to owe. */
@@ -133,6 +139,8 @@ export type ApiOrder = {
   partnerId: string | null;
   /** Paused by staff or a worker; the status itself does not change. */
   isOnHold?: boolean;
+  /** When the client will be followed up on a held job. Workers and staff only; a client never gets it. */
+  followUpAt?: string | null;
   /** A hold / cancel waiting for staff. The backend sends at most one. */
   statusRequests?: { id: string; toStatus?: string | null; onHold?: boolean | null }[] | null;
   /** The clock: when they must arrive, when the work must be done, and whether it is already late. */
@@ -259,6 +267,8 @@ export type OrderSummary = {
   mark: OrderMark;
   amount: number;
   scheduledAt: string | null;
+  /** The booked visit window, exactly as the backend lists it; null on a job with no visit. */
+  timeSlot: string | null;
   /** When it ended: completed, or last touched if it was cancelled. Null while it runs. */
   finishedAt: string | null;
   counterpartName: string;
@@ -352,6 +362,25 @@ function offerOf(order: ApiOrder): OrderOffer | null {
   return { expiresAt: order.myOfferExpiresAt, isReassign: Boolean(order.isReassignOffer) };
 }
 
+/**
+ * How many of this worker's other running jobs are booked for the very same day and window.
+ *
+ * Only a warning before they accept (master-web's `sameSlotOrders`): a team can take several at once, so
+ * nothing is blocked — but each one still has to be reached on time, or every one of them counts as late.
+ */
+export function sameSlotCount(order: OrderSummary, others: OrderSummary[]): number {
+  const day = order.scheduledAt?.slice(0, 10);
+  const slot = order.timeSlot;
+  if (!day || !slot) return 0;
+  return others.filter(
+    (other) =>
+      other.id !== order.id &&
+      (other.status === 'ACCEPTED' || other.status === 'IN_PROGRESS') &&
+      other.scheduledAt?.slice(0, 10) === day &&
+      other.timeSlot === slot
+  ).length;
+}
+
 /** The month an order belongs to in the history: when it ended, not when it was booked. */
 function finishedAtOf(order: ApiOrder): string | null {
   if (order.orderStatus === 'COMPLETED') return order.completedAt ?? order.updatedAt ?? null;
@@ -378,6 +407,7 @@ export function toOrderSummary(order: ApiOrder, viewer: Role | null): OrderSumma
     hasDue: hasMoneyDue(order),
     isPayable: canPayNow(order),
     scheduledAt: booking?.scheduledDate ?? null,
+    timeSlot: booking?.timeSlot ?? null,
     finishedAt: finishedAtOf(order),
     counterpartName: other.name,
     counterpartUsername: other.username,

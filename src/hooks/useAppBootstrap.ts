@@ -5,6 +5,7 @@ import { useNotificationAlerts } from '@/features/notifications/hooks/useNotific
 import { useNotificationTaps } from '@/features/notifications/hooks/useNotificationTaps';
 import { usePushRegistration } from '@/features/notifications/hooks/usePushRegistration';
 import { useSupportAlerts } from '@/features/support/hooks/useSupportAlerts';
+import { useSocketLifecycle } from '@/hooks/useSocketLifecycle';
 import { useCartStore } from '@/store/useCartStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { brandFonts } from '@/theme/fonts';
@@ -21,6 +22,7 @@ export function useAppBootstrap(): { ready: boolean; signedIn: boolean } {
   const loadLanguage = useLanguageStore((state) => state.load);
   const loadCart = useCartStore((state) => state.bootstrap);
 
+  useSocketLifecycle();
   usePushRegistration();
   useNotificationAlerts();
   useNotificationTaps();

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { CallIcon, SentIcon } from '@hugeicons/core-free-icons';
+import { Add01Icon, CallIcon, SentIcon } from '@hugeicons/core-free-icons';
 import { Pressable, View } from 'react-native';
 import { AppText } from '@/components/ui';
 import { useVoiceRecorder, type RecordedVoice } from '@/hooks/useVoiceRecorder';
@@ -31,9 +31,10 @@ type Props = {
 
 /**
  * The message box at the bottom of every chat, for every role — master-web's
- * `OrderChatComposer`, the same five things: the + that holds the chat's own
- * actions, attach, the words, the microphone, and on the right call (nothing
- * typed) or send.
+ * `OrderChatComposer`, the same five things, laid out as the owner's Figma has
+ * them (2026-12-31): one white pill holding attach, the words, the microphone
+ * and the round call (nothing typed) or send, with the `+` that holds the
+ * chat's own actions as the one button outside it, on the right.
  *
  * A picked photo waits in the box as a small thumbnail until it is sent, with
  * whatever is typed as its caption. The microphone turns the whole box into
@@ -105,41 +106,52 @@ export function ChatComposer({
             sendingPhoto={sendingPhoto}
             canAttach={canAttach}
             onMic={onSendVoice ? () => void voice.start() : undefined}
-            onPlus={onPlus}
+            action={
+              onCall && !ready ? (
+                <Pressable
+                  onPress={onCall}
+                  disabled={calling}
+                  hitSlop={8}
+                  className="size-8 items-center justify-center rounded-full bg-ink"
+                >
+                  <HugeiconsIcon
+                    icon={CallIcon}
+                    size={20}
+                    color={calling ? colors.faint : colors.white}
+                    strokeWidth={2}
+                  />
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={submit}
+                  disabled={!ready}
+                  hitSlop={8}
+                  className={`size-8 items-center justify-center rounded-full ${ready ? 'bg-primary' : 'bg-field'}`}
+                >
+                  <HugeiconsIcon
+                    icon={SentIcon}
+                    size={20}
+                    color={ready ? colors.white : colors.faint}
+                    strokeWidth={2}
+                  />
+                </Pressable>
+              )
+            }
             disabled={disabled}
           />
         )}
 
-        {/* While a voice message is in hand the bar carries its own buttons. */}
-        {busyWithVoice ? null : onCall && !ready ? (
+        {/* The chat's own actions, the one button outside the pill. While a voice
+            message is in hand the record bar is the whole row and carries its own. */}
+        {onPlus && !busyWithVoice ? (
           <Pressable
-            onPress={onCall}
-            disabled={calling}
+            onPress={onPlus}
             hitSlop={8}
-            className="size-12 items-center justify-center rounded-full bg-ink"
+            className="size-10 items-center justify-center rounded-full bg-white"
           >
-            <HugeiconsIcon
-              icon={CallIcon}
-              size={22}
-              color={calling ? colors.faint : colors.white}
-              strokeWidth={2}
-            />
+            <HugeiconsIcon icon={Add01Icon} size={22} color={colors.ink} strokeWidth={2} />
           </Pressable>
-        ) : (
-          <Pressable
-            onPress={submit}
-            disabled={!ready}
-            hitSlop={8}
-            className={`size-12 items-center justify-center rounded-full ${ready ? 'bg-primary' : 'bg-white'}`}
-          >
-            <HugeiconsIcon
-              icon={SentIcon}
-              size={22}
-              color={ready ? colors.white : colors.faint}
-              strokeWidth={2}
-            />
-          </Pressable>
-        )}
+        ) : null}
       </View>
     </View>
   );

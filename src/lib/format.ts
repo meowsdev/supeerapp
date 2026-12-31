@@ -54,3 +54,14 @@ export function formatDhakaTime(value: string, withDay = true): string {
     hour12: true,
   });
 }
+
+/**
+ * A Bangladeshi number with its middle hidden: `01844909224` → `0184****224` (owner's profile screen,
+ * 2026-12-31). The profile shows it this way so a screenshot or a shoulder does not carry the whole
+ * number; the edit form still holds every digit, because that is where it is read and changed.
+ */
+export function maskPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '').replace(/^88/, '');
+  if (digits.length < 8) return digits;
+  return `${digits.slice(0, 4)}****${digits.slice(-3)}`;
+}

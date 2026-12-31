@@ -15,21 +15,25 @@ let socket: Socket | null = null;
  * after the session exists.
  */
 export function getSocket(): Socket {
-  socket ??= io(`${SOCKET_URL}/chat`, {
-    autoConnect: false,
-    transports: ['polling', 'websocket'],
-    /** The session is a cookie, so the handshake carries it like any request. */
-    withCredentials: true,
-    reconnection: true,
-    reconnectionAttempts: 15,
-    reconnectionDelay: 1000,
-    reconnectionDelayMax: 5000,
-    timeout: 10000,
-  });
+  if (!socket) {
+    socket = io(`${SOCKET_URL}/chat`, {
+      autoConnect: false,
+      transports: ['polling', 'websocket'],
+      /** The session is a cookie, so the handshake carries it like any request. */
+      withCredentials: true,
+      reconnection: true,
+      reconnectionAttempts: 15,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+      timeout: 10000,
+    });
 
-  if (__DEV__) {
-    socket.on('connect', () => console.log('socket connected', socket?.id));
-    socket.on('connect_error', (error) => console.warn('socket error:', error.message));
+    // Inside the creation branch on purpose: `getSocket()` is called by every hook that listens, and
+    // attaching these outside it added one more pair of handlers on each call.
+    if (__DEV__) {
+      socket.on('connect', () => console.log('socket connected', socket?.id));
+      socket.on('connect_error', (error) => console.warn('socket error:', error.message));
+    }
   }
 
   return socket;

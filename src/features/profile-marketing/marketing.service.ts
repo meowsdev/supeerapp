@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import type { ProfileVisitStats, ShareLink } from './marketing.types';
+import type { PartnerShowcase, ProfileVisitStats, ShareLink } from './marketing.types';
 
 /**
  * The partner's public page and what it brings in (`master-backend/src/modules/partner-marketing`).
@@ -16,6 +16,22 @@ export const marketingService = {
     const { data } = await api.get<ProfileVisitStats>('/partner-page/me/stats', {
       params: { days },
     });
+    return data;
+  },
+
+  /** What the partner has written on their own page, for the editor to open. */
+  async showcase(): Promise<PartnerShowcase> {
+    const { data } = await api.get<PartnerShowcase>('/partner-page/me/showcase');
+    return data;
+  },
+
+  /**
+   * Save it, whole: anything left out is cleared. The answer is the **cleaned** page, so the editor is put
+   * back to exactly what visitors will see -- a link the server refused disappears in front of the partner
+   * instead of looking saved.
+   */
+  async saveShowcase(showcase: PartnerShowcase): Promise<PartnerShowcase> {
+    const { data } = await api.patch<PartnerShowcase>('/partner-page/me/showcase', { showcase });
     return data;
   },
 

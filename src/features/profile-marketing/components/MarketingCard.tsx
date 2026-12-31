@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Share, View } from 'react-native';
 import { AppText, Button, Skeleton } from '@/components/ui';
 import { useT } from '@/lib/i18n';
@@ -5,6 +6,7 @@ import { toast } from '@/lib/toast';
 import { shareLinkOf } from '../marketing.types';
 import { useProfileMarketing } from '../hooks/useProfileMarketing';
 import { DiscoverableSwitch } from './DiscoverableSwitch';
+import { MyPageEditor } from './MyPageEditor';
 import { VisitNumbers } from './VisitNumbers';
 
 /**
@@ -18,10 +20,11 @@ import { VisitNumbers } from './VisitNumbers';
 export function MarketingCard({ isPartner }: { isPartner: boolean }) {
   const t = useT();
   const { data, isPending } = useProfileMarketing(isPartner);
+  const [isEditing, setIsEditing] = useState(false);
 
   if (!isPartner) return null;
 
-  const link = data ? shareLinkOf(data.link.shareCode) : null;
+  const link = data ? shareLinkOf(data.link) : null;
 
   const share = async () => {
     if (!link) return;
@@ -53,8 +56,12 @@ export function MarketingCard({ isPartner }: { isPartner: boolean }) {
             </AppText>
           </View>
           <Button label={t('Share my profile')} onPress={() => void share()} />
+          {/* What that link opens is theirs to write: their story, their videos, their work. */}
+          <Button variant="outline" label={t('Edit my page')} onPress={() => setIsEditing(true)} />
         </View>
       )}
+
+      <MyPageEditor open={isEditing} onClose={() => setIsEditing(false)} />
 
       <VisitNumbers stats={data} loading={isPending} />
     </View>

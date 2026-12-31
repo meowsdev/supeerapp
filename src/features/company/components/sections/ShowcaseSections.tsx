@@ -19,7 +19,7 @@ import { Avatar, AppText, RemotePicture } from '@/components/ui';
 import { colors } from '@/theme';
 import type { CompanyShowcase } from '../../company.service';
 import { SectionHeading } from './SectionHeading';
-import { VideoLink } from './VideoLink';
+import { VideoCard } from './VideoCard';
 
 /*
  * The showcase sections of the company drawer, each shown only once an admin
@@ -114,13 +114,17 @@ export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase
         </View>
       ))}
       {howItWorks.videoUrl ? (
-        <VideoLink url={howItWorks.videoUrl} label={howItWorks.title || 'How it works'} />
+        <VideoCard
+          id="how-it-works"
+          url={howItWorks.videoUrl}
+          label={howItWorks.title || 'How it works'}
+        />
       ) : null}
     </View>
   );
 }
 
-/** What clients say: every story, one card each, their video linked under it. */
+/** What clients say: every story, one card each, their video playing under it. */
 export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories'] }) {
   if (stories.items.length === 0) return null;
   return (
@@ -146,7 +150,9 @@ export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories
               ) : null}
             </View>
           </View>
-          {story.videoUrl ? <VideoLink url={story.videoUrl} label={story.name} /> : null}
+          {story.videoUrl ? (
+            <VideoCard id={`story-${index}`} url={story.videoUrl} label={story.name} />
+          ) : null}
         </View>
       ))}
     </View>

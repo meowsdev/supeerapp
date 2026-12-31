@@ -36,10 +36,22 @@ export function useMyPayments(orderId?: string, enabled = true) {
   });
 }
 
+/**
+ * The newest proof of this payment, whatever state it is in -- so a screen can say "being checked" or
+ * "it was refused" instead of asking for the money a second time.
+ */
+export function useLatestProof(
+  purpose: ManualPaymentPurpose,
+  orderId?: string,
+  enabled = true
+) {
+  const { data } = useMyPayments(orderId, enabled);
+  return latestProof(data, purpose, orderId);
+}
+
 /** True while a proof of this payment is waiting for the office: nothing else is asked of the payer then. */
 export function useIsProofPending(purpose: ManualPaymentPurpose, orderId?: string) {
-  const { data } = useMyPayments(orderId);
-  return latestProof(data, purpose, orderId)?.status === 'PENDING';
+  return useLatestProof(purpose, orderId)?.status === 'PENDING';
 }
 
 /** Send the proof of a bKash send money, then show it as "being checked". */

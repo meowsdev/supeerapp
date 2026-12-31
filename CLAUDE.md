@@ -128,6 +128,28 @@ The whole of it — the number, the code, what went wrong — happens in
 - Verified: a profile that is already complete goes back to whatever asked for the login; anything missing goes to
   **Complete profile** (`features/profile/`), which is the only screen that can ask for it.
 
+## The profile is read as facts and changed as a form
+
+Two readings of the same details, never two sets of fields (owner's screen, 2026-12-31):
+
+- **At rest**: `ProfileView` — the photo (their initial when there is none), then `ProfileFacts`, which is
+  the form's own two sections and labels drawn as `<FactRows>`: label over value in one filled stack with
+  rounded ends and a hairline between the rows. **No boxes.** A locked `Input` used to stand in for this,
+  and a field with a cursor and a placeholder in it reads as a form nobody is allowed to fill in.
+- **The number hides its middle** here — `0184****224` (`maskPhone`). Whole in the form, where it is read
+  and changed.
+- **Edit is a named button in the header**, not a pencil on the photo's corner, and the header puts its
+  title on the left to make room for it (`<Header align="left">`, the only screen that does). The photo is
+  a button only while the form is open.
+- **A review is the person who wrote it**: their circle and name, the day under it, the stars on the right,
+  what they wrote below. The backend sends no photo with a review, so the circle is their initial.
+- **Language is its own panel** with the two halves in a `SegmentedTabs` track, and **Log out is its own**,
+  headed *Account*. The drawing heads that last card "Language" too, which is the panel above it copied by
+  mistake.
+- Everything between Activity and Language — the money, a worker's lists, Support, Switch Account, the
+  company, the written pages — is not in the drawing and stays: on a phone the profile is their only door
+  to those.
+
 ## The profile is one form, shown twice
 
 `features/profile/` holds the person's details once. **Complete profile** and **Edit profile** are the same
@@ -222,6 +244,23 @@ another feature's chat pieces, and a second copy of a bubble, a tick or a messag
 - **The partner directory answers with nothing private** — no number, no address. It used to return both to
   anyone, signed in or not; that was taken out when the Inbox became its first caller (2026-12-31).
 
+## A payment being checked is never asked for again (mandatory)
+
+A manual bKash payment is not a payment yet (`docs/manual-bkash-payment.md`): the client sends the money,
+gives the TrxID and a screenshot, and **the office confirms it before the due drops**. So between sending and
+being confirmed, `dueAmount` is still the full amount and the order is still `confirmationStatus: PENDING` --
+and anything that reads only those two asks for the money a second time. That is how one bill was paid twice
+(owner's screenshot, 2026-12-31).
+
+**Any screen that can ask for money asks `useLatestProof(purpose, orderId)` first** (`features/payment/hooks/`).
+A proof that is `PENDING` means: show `<ProofStatusNote>`, and draw **no** pay button, no tip chips, no form.
+A `REJECTED` one shows its reason **above** the way to pay again, so the next attempt can be right.
+
+- It has to live in the card, not in the card's own `isPaying` state. A screen's state dies when the person
+  leaves the chat and comes back; the payment does not.
+- Never close the pay panel when the proof is sent (`onDone`) and leave the asking card behind it: that is the
+  exact shape of the bug, and it is why `CompletionCard` and `DueOrderCard` pass no `onDone` at all.
+
 ## A partner markets their own profile
 
 `features/profile-marketing/` is the partner's shop window (owner, 2026-12-31), shown as one card on their
@@ -278,8 +317,11 @@ marking the thread read on arrival.
   messages with `DaySeparator` pills (আজ / গতকাল / the date). A `SYSTEM` message whose text parses as a call log
   (`call-log.ts`, ported from the web word for word) is a `CallLogBubble`, not text.
 - **`ChatComposer`** is the one message box of every chat — the order's, the Inbox's thread and Support's — and
-  it holds what the web's `OrderChatComposer` holds: the `+` (the order's own actions), attach, the words, the microphone, and on the
-  right call (nothing typed) or send.
+  it holds what the web's `OrderChatComposer` holds, in the order the owner's Figma puts them (2026-12-31):
+  **one white pill** carrying attach on the left, the words, the microphone, and at its right end the round
+  call (nothing typed) or send; the **`+`** (the chat's own actions) is the one button **outside** the pill,
+  on its right. Attach and the `+` sat on the same side before, which is not the drawing. A chat with no
+  actions (the Inbox thread) simply has no `+`: nothing disabled is drawn in its place.
 
 ## A message can be words, a photo or a voice (mandatory)
 
@@ -303,14 +345,28 @@ means adding it to both bubbles, never to one.
   before it shows a file, exactly as the web does; the backend accepts no other path either.
 - The `+` is the home of every order action (price, arrival, complete, schedule change); each action arrives with
   its own panel.
+- **Three things keep it live, and all three are needed** (owner, 2026-12-31; the app had none of them, which
+  is why a request sent from the other side only showed up after leaving the order and coming back):
+  1. **A room belongs to a connection.** A reconnect leaves every room behind and the server cannot put the
+     socket back, so `useConversation` emits `joinConversation` again on every `connect` and re-reads the tab.
+     (master-web never joins a room at all: it polls instead. Do not copy that here.)
+  2. **An order's own news comes only as a `notification`.** An extra-cost request, a schedule change, an answer
+     to one, a status move, an offer: the backend saves it and tells the people it concerns with that one event
+     — no chat message, no event of its own. `useNotificationAlerts` therefore invalidates `queryKeys.orders.all`
+     whenever the notification carries an `orderId`, and again on every reconnect. Every order key starts with
+     `['orders']`, so that one line covers the order, its quotes, extra costs, schedule changes, status log and
+     the lists, and react-query refetches only what is on screen.
+  3. **The phone takes the connection away.** Android stops a backgrounded app's network and socket.io is never
+     told, so `useSocketLifecycle()` (`hooks/`, mounted by `useAppBootstrap`) reconnects when the app becomes
+     active again. A browser tab never needs this.
 - **The socket is `/chat`, and it is the cookie that signs it in** (2026-12-30). Two things had the app's socket
   connected to nothing: the gateway lives on the **`/chat` namespace** (the root namespace accepts anyone and has
   no handlers, so `joinConversation` and `newMessage` went nowhere), and the handshake is authenticated by the
   session cookie. React Native keeps no cookie jar in JS, and its WebSocket does not carry one, so `lib/socket.ts`
   lets **polling** make the handshake — that request goes through the native stack, which does attach the cookie —
   and upgrades to websocket after. Never force `transports: ['websocket']` here.
-- **The call button** sits where send does and gives way to it: nothing typed, the button calls; type a word and
-  it becomes send. Above the messages, `<OngoingCallBar scope="ORDER" scopeId={orderId} />` is the "Join now" bar
+- **The call button** sits where send does — the round one at the right end of the pill — and gives way to it:
+  nothing typed, the button calls; type a word and it becomes send. Above the messages, `<OngoingCallBar scope="ORDER" scopeId={orderId} />` is the "Join now" bar
   for a call running in this order that this person is not in.
 
 ## Calls are WebRTC, and they need a development build
@@ -374,6 +430,101 @@ Specialist only.
   top whatever is being filtered, and a **guest sees it too** — what Support calls itself comes from the
   company profile, which is open to everyone, and the login is asked for at the message they try to write.
   The profile keeps its row as well (`SupportEntryButton`), where the web keeps the rail's Support icon.
+
+## Paying at the end of a job
+
+The client's completion card (`order-chat/components/cards/CompletionCard.tsx`) is master-web's, with three
+rules written down after the owner could not leave a tip (2026-12-31):
+
+- **The tip stays on screen while they pay.** It used to be swapped out for the ways to pay, so pressing
+  Accept & Pay took the tip away with no way back. It now sits above the payment panel and can be changed
+  right up to the send, as the web's does — and there is a **Back** out of the panel.
+- **A tip goes by bKash Send Money, not by the gateway.** `/payment-gateway/orders/:id/start` books every
+  order payment as an **advance**, and an advance may never be more than the due (`advance-rules.ts`), so
+  due + tip is answered with *"The amount cannot be more than what is due"* — and even a tip-free payment
+  through it records no tip at all. The office's bKash route takes the bill and the tip as two figures and
+  settles both, so `PaymentMethods` is told `gatewayOffReason` when a tip is set and offers that one way.
+  **This is a gap in the backend, and master-web has it too**: when the gateway learns a completion of its
+  own, drop the reason and this paragraph.
+- **Nothing left to pay is still accepted, not disabled.** A fully prepaid order owes ৳0 and a bKash send
+  money is at least ৳1, so the button reads **"Accept — already paid"** and closes the order
+  (`useAcceptNothingDue`). Behind `/orders/:id/pay-online` is a **simulator that approves any charge without
+  taking money** (`order-completion/payment-gateway.ts`), so it is called with ৳0 and nothing else, ever.
+
+## A video plays inside the app
+
+An admin's showcase video (How it works, and each client story) is a card with the video's own picture and
+a play mark; the tap turns that card into the player (`company/components/sections/VideoCard.tsx`, owner
+2026-12-31). It used to open the phone's browser, which is where it stopped being our app.
+
+- **`react-native-webview`, not `expo-video`.** Every link the admin has written is a **YouTube page**, and
+  a video player cannot be handed a page. `lib/video-url.ts` (master-web's `company-showcase.ts` helpers,
+  ported word for word) reads the id and gives the view the privacy embed with `playsinline`; any other
+  link is treated as a file and played by an HTML5 `<video>` in the same view. The link is escaped before
+  it goes into that HTML.
+- **The embed is written into a page of ours with a `baseUrl`**, never loaded as an address of its own.
+  A WebView pointed straight at the embed has no origin to send, and YouTube answers *"Video player
+  configuration error, Error 153"* instead of the film — seen on the emulator before the fix. The page is
+  served from `https://supeer.app` and the embed carries the same `origin`.
+- **It is a native module**: after pulling this, the app has to be **built again**
+  (`npx expo run:android`) — Metro alone is not enough.
+- **One card plays at a time**, as on the web (`lib/single-playback` there): starting another puts the
+  first back to its picture, which is also how its player is torn down.
+
+## A held job's follow-up is the worker's own
+
+A running order on hold carries a **follow-up** with the client -- a day and a window to talk to them again.
+It is set when the order is put on hold (`StatusChangeSheet`), and from 2027-01-01 it can also be **moved**
+afterwards, from the + menu, exactly as master-web's `FollowUpPicker` moves it.
+
+- **`isRunningHold(order)`** (`features/order-chat/follow-up.ts`) is the one test: accepted or in progress,
+  **and** held. A *pending* held order is staff's Unassigned hold, it has no partner on it, and the app never
+  offers to move it -- that one belongs to `/order-assignment/:id/follow-up`, which is the office's route.
+- **It is not a request.** `PATCH /orders/:id/follow-up` changes it there and then. Missing a follow-up costs
+  the worker ranking and hands the order to a counselor, so the time is theirs to move, not something to ask
+  the office for.
+- **One picker, not two.** `FollowUpSheet` takes the same `ScheduleRow` + `useScheduleStore` day-and-window
+  picker the hold form uses, on its own key. A second picker for the same question would be two things to keep
+  in step.
+- Dates in it are Dhaka days (`dhakaDay`), because a window at 10 PM UTC is already tomorrow there.
+
+## Taking a job says what else is booked for that hour
+
+Before a worker accepts an offer, the card says how many of their **other running jobs** are booked for the
+same day and the same window (`sameSlotCount` in `features/orders/orders.types.ts`, master-web's
+`sameSlotOrders`).
+
+- **It warns and never blocks.** A team can take several at once; the point is that each one still has to be
+  reached on time, or all of them count as late.
+- It counts only jobs that are already theirs (`ACCEPTED` / `IN_PROGRESS`) -- never another open offer, never
+  a finished one, and never the order being looked at.
+- It costs no request: the orders list is fetched unfiltered and the chips filter it in `ordersService.list`,
+  so `useMyOrders()` in the offer card reads the very cache entry the list already holds.
+
+## The worker's costs are followed to the end (mandatory)
+
+Parts and other costs are **written** in the Work Complete, Revision Done or Cancel form and nowhere else
+(owner, 2026-12-17). What the app was missing until 2027-01-01 was everything *after* that: a partner sent
+costs and never learned whether the office allowed them, and a specialist's costs stopped dead at the partner,
+who had no way to pass them on. That is the partner's own money -- income is bill - **approved** parts -
+commission + tip -- so `features/order-chat/` now carries the whole chain, as master-web does.
+
+- **`ExpenseClaimsCard`** sits in the order chat for a **Partner and a Specialist, never a Client**: what a
+  worker spent is between them and the office. It shows each claim's state, its costs, and once approved what
+  was actually allowed and what that did to the commission, with every step of who did what.
+- **The card only follows; it never writes new costs.** A completed order offers no way to add them here.
+- **One move per role, and only when it is theirs.** `claimWaitingFor(claims, role)` is the single place that
+  decides: a partner answers `PARTNER_REVIEW`, a specialist answers `RETURNED_TO_SPECIALIST`, and a claim with
+  an admin (`PENDING`) is nobody's to answer. The button appears only for the claim that is waiting.
+- **Partner → `ReviewCostsSheet`**: raise or lower any amount, then **Accept and send to an admin**, or
+  **Send back to the specialist** -- which is drawn only when the claim really came from one
+  (`isFromSpecialist`), because otherwise there is nobody to send it back to.
+- **Specialist → `FixCostsSheet`**: their own amounts filled in again with the partner's note, back to the
+  partner once corrected.
+- **Approving is an admin's move and is not in this app**, not behind a flag and not as a type that lists it.
+- **A cancelled order's costs are measured against `cancelPaidAmount`**, the cash the client actually paid --
+  the commission was taken on that -- never against `totalPrice`, which is 0 on a custom order cancelled
+  before its price was ever set.
 
 ## Every popup is one toaster
 
@@ -525,8 +676,11 @@ Anywhere that means "news" uses that component, so the mark is the same wherever
 
 ## The tab bar
 
-One list (`features/navigation/tabs.ts`): **Services · Orders · Inbox · Wallet · Shop** (Shop is faded: the
-marketplace is not built yet). Nobody sees all five — two of them belong to one side. The person's own profile is
+One list (`features/navigation/tabs.ts`): **Services · Orders · Inbox · Wallet · Shop**. **Shop looks like
+every other tab** — the same mark, the same word, the same pill when it is open (owner, 2027-01-01). The
+marketplace is not built, and that is said by the screen it opens (`MarketplaceSoonScreen`, "Coming soon"),
+never by a faded mark on the bar: a greyed-out tab beside four sharp ones reads as broken, not as "later".
+Nobody sees all five — two of them belong to one side. The person's own profile is
 not a tab: it is their photo at the top right of the header, where a guest sees **Join Now**, the same place the
 web's rail keeps it.
 

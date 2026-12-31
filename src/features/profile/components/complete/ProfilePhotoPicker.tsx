@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Camera01Icon } from '@hugeicons/core-free-icons';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { RemotePicture } from '@/components/ui';
+import { Avatar, RemotePicture } from '@/components/ui';
 import { colors } from '@/theme';
 
 const SIZE = 112;
@@ -14,13 +14,18 @@ type Props = {
   busy?: boolean;
   /** Pinned to the circle's lower-right corner: the pencil, or the ✕ that leaves the edit. */
   action?: React.ReactNode;
+  /**
+   * Who it is, for the letter shown when there is no picture. Given, an empty circle is their initial
+   * (the profile at rest); left out it is the camera, which is only an invitation to someone editing.
+   */
+  name?: string;
 };
 
 /**
  * The photo at the top of the form. While the form is open it is a button:
  * tapping it picks a new picture, which uploads and saves itself at once.
  */
-export function ProfilePhotoPicker({ photoUrl, onPick, busy = false, action }: Props) {
+export function ProfilePhotoPicker({ photoUrl, onPick, busy = false, action, name }: Props) {
   const circle = (
     <View
       style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2 }}
@@ -28,6 +33,8 @@ export function ProfilePhotoPicker({ photoUrl, onPick, busy = false, action }: P
     >
       {photoUrl ? (
         <RemotePicture source={photoUrl} size={SIZE} rounded={SIZE / 2} />
+      ) : name ? (
+        <Avatar name={name} size={SIZE} seed={name} />
       ) : (
         <HugeiconsIcon icon={Camera01Icon} size={40} color={colors.muted} strokeWidth={1.7} />
       )}

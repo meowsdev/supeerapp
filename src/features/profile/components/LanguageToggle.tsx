@@ -1,21 +1,26 @@
-import { View } from 'react-native';
-import { AppText, Chip } from '@/components/ui';
-import { useT } from '@/lib/i18n';
+import { TranslateIcon } from '@hugeicons/core-free-icons';
+import { SectionCard, SegmentedTabs } from '@/components/ui';
 import { useLanguageStore } from '@/store/useLanguageStore';
 
-/** One tap, no dropdown. English is the default. */
+const LANGUAGES = [
+  { id: 'en' as const, label: 'English' },
+  { id: 'bn' as const, label: 'বাংলা' },
+] as const;
+
+/**
+ * One tap, no dropdown. English is the default.
+ *
+ * Its own panel with the two halves in a track (owner's screen, 2026-12-31): a language is not a filter,
+ * and two chips in a row read as one of many things that could be picked. `SegmentedTabs` is the app's
+ * one "which of these two" control, so this is it rather than a look of its own.
+ */
 export function LanguageToggle() {
-  const t = useT();
   const language = useLanguageStore((state) => state.language);
   const setLanguage = useLanguageStore((state) => state.setLanguage);
 
   return (
-    <View className="gap-2">
-      <AppText variant="label">{t('Language')}</AppText>
-      <View className="flex-row gap-2">
-        <Chip label="English" selected={language === 'en'} onPress={() => setLanguage('en')} />
-        <Chip label="বাংলা" selected={language === 'bn'} onPress={() => setLanguage('bn')} />
-      </View>
-    </View>
+    <SectionCard title="Language" icon={TranslateIcon} tone="warm">
+      <SegmentedTabs items={LANGUAGES} active={language} onSelect={setLanguage} />
+    </SectionCard>
   );
 }

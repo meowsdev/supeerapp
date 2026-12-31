@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/constants/query-keys';
 import { toast } from '@/lib/toast';
 import { marketingService } from '../marketing.service';
+import type { PartnerShowcase } from '../marketing.types';
 
 /** The last month is what the card shows; nothing yet asks for another window. */
 export const MARKETING_WINDOW_DAYS = 30;
@@ -33,5 +34,31 @@ export function useDiscoverable() {
       toast.error('Could not change this, try again');
       void client.invalidateQueries({ queryKey: key });
     },
+  });
+}
+
+/** What this partner wrote on their own public page, for the editor to open. */
+export function usePartnerShowcase(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.profile.myPage(),
+    queryFn: () => marketingService.showcase(),
+    enabled,
+  });
+}
+
+/**
+ * Save the page. The answer is what the server kept, so the editor lands on exactly what visitors will
+ * see: a link it refused is gone from the form rather than sitting there looking saved.
+ */
+export function useSavePartnerShowcase() {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (showcase: PartnerShowcase) => marketingService.saveShowcase(showcase),
+    onSuccess: (saved) => {
+      client.setQueryData(queryKeys.profile.myPage(), saved);
+      toast.success('Your page is saved');
+    },
+    onError: () => toast.error('Could not save your page'),
   });
 }

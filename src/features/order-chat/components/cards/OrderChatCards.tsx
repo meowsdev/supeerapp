@@ -5,6 +5,7 @@ import { useExtraCharges } from '../../hooks/useExtraCharges';
 import { useScheduleChange } from '../../hooks/useScheduleChange';
 import { AdvancePaymentCard } from './AdvancePaymentCard';
 import { CompletionCard } from './CompletionCard';
+import { ExpenseClaimsCard } from './ExpenseClaimsCard';
 import { ExtraChargeCard } from './ExtraChargeCard';
 import { OrderDeliveryCard } from './OrderDeliveryCard';
 import { OrderTimingCard } from './OrderTimingCard';
@@ -63,6 +64,9 @@ export function OrderChatCards({
       <CompletionCard order={order} canPay={isClient} />
 
       <RevisionCard order={order} />
+
+      {/* The worker's own parts and costs; a client never sees what they spent. */}
+      <ExpenseClaimsCard order={order} role={role} />
 
       <ReviewCard order={order} canReview={isClient} />
 

@@ -42,7 +42,20 @@ export function useConversation(
     if (!on || !conversationId) return;
     const socket = getSocket();
     if (!socket.connected) socket.connect();
-    socket.emit('joinConversation', { conversationId });
+    const join = () => socket.emit('joinConversation', { conversationId });
+    join();
+
+    /*
+     * A room belongs to a connection, not to a person: a reconnect leaves every room behind, and the server
+     * has no way to put the socket back. Without this the chat went quiet after the first dropped connection
+     * and only a reload brought it round — the app's own bug, as the web never joins a room at all.
+     */
+    const onConnect = () => {
+      join();
+      // Whatever was said while the connection was down is not in the list: read the tab again.
+      void queryClient.invalidateQueries({ queryKey: key });
+    };
+    socket.on('connect', onConnect);
 
     const onMessage = (message: ChatMessage) => {
       if (message.sessionId !== conversationId) return;
@@ -54,6 +67,7 @@ export function useConversation(
 
     return () => {
       socket.off('newMessage', onMessage);
+      socket.off('connect', onConnect);
       socket.emit('leaveRoom', { conversationId });
     };
     // `key` and `keep` are both derived from the two ids below.

@@ -38,4 +38,15 @@ export const completionService = {
   async finishRevision(orderId: string, body: FinishRevisionBody): Promise<void> {
     await api.post(`/orders/${orderId}/finish-revision`, body);
   },
+
+  /**
+   * Accept an order that owes nothing — master-web's "Accept — already paid".
+   *
+   * **Only ever called with ৳0 left to pay.** Behind `/orders/:id/pay-online` is a simulator that approves
+   * any charge without taking money (`order-completion/payment-gateway.ts`), so it may close a bill that is
+   * already settled and nothing else. Real money goes to SSLCommerz or to the office's bKash.
+   */
+  async acceptWithNothingDue(orderId: string): Promise<void> {
+    await api.post(`/orders/${orderId}/pay-online`, { method: 'BKASH', tipAmount: 0 });
+  },
 };

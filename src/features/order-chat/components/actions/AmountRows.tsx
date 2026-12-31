@@ -21,6 +21,12 @@ export function filledRows(rows: AmountRow[]): { label: string; amount: number }
 export const rowsTotal = (rows: AmountRow[]) =>
   filledRows(rows).reduce((sum, row) => sum + row.amount, 0);
 
+/** Lines that already exist, ready to be edited: a claim sent back, a price being raised. */
+export function rowsFrom(items: { label: string; amount: number | string }[]): AmountRow[] {
+  if (items.length === 0) return [{ ...emptyRow }];
+  return items.map((item) => ({ label: item.label, amount: String(item.amount) }));
+}
+
 type Props = {
   rows: AmountRow[];
   onChange: (rows: AmountRow[]) => void;

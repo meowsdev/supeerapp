@@ -5,6 +5,7 @@ export { BrandLoader, LoadingState } from './BrandLoader';
 export { Button, type ButtonSize, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { Chip, CHIP_HEIGHT } from './Chip';
+export { FactRows, type Fact } from './FactRows';
 export { ChipRow, type ChipItem } from './ChipRow';
 export { Divider } from './Divider';
 export { Dropdown, type DropdownItem } from './Dropdown';
