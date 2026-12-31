@@ -67,9 +67,10 @@ export function OrderCard({
         <View className="rounded-lg bg-white px-2 py-1">
           <AppText variant="label">{formatAmount(Number(order.totalPrice ?? 0))}</AppText>
         </View>
-        {/* Owed and payable: the one warm button. Settled, or not payable
-            yet: a quiet word, never a dimmed gradient. */}
-        {owes && payable ? (
+        {/* Owed and payable, and this is the person who pays: the one warm
+            button. Otherwise a quiet word, never a dimmed gradient. A worker
+            is not the payer, so they read the state and get no button. */}
+        {owes && payable && onPayNow ? (
           <Button
             label={t('Pay Now')}
             variant="warm"
@@ -81,7 +82,7 @@ export function OrderCard({
         ) : (
           <View className="h-10 justify-center rounded-lg bg-white/15 px-3">
             <AppText variant="label" className="text-white">
-              {t(owes ? 'Pay later' : 'Paid')}
+              {t(owes ? (onPayNow ? 'Pay later' : 'Unpaid') : 'Paid')}
             </AppText>
           </View>
         )}

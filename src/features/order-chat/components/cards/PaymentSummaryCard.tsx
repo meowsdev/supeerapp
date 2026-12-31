@@ -3,16 +3,8 @@ import { AppText } from '@/components/ui';
 import { isSettled, type ApiOrder } from '@/features/orders/orders.types';
 import { formatAmount } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { paymentMethodLabel } from '@/lib/payment-labels';
 import { ChatCard } from './ChatCard';
-
-/** What the money was sent by, in the words the client knows. */
-const METHOD_LABEL: Record<string, string> = {
-  CASH: 'cash',
-  ONLINE: 'online',
-  BKASH: 'bKash',
-  NAGAD: 'Nagad',
-  CARD: 'card',
-};
 
 function Line({ label, value }: { label: string; value: string }) {
   const t = useT();
@@ -56,7 +48,7 @@ export function PaymentSummaryCard({ order }: { order: ApiOrder }) {
       />
       <Line
         label="Paid by"
-        value={t(METHOD_LABEL[order.paymentMode ?? ''] ?? order.paymentMode ?? '')}
+        value={t(paymentMethodLabel(order.paymentMode))}
       />
     </ChatCard>
   );

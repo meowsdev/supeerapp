@@ -48,7 +48,12 @@ export function ExtraChargeCard({
   const isOpen = request.status === 'PENDING';
 
   return (
-    <ChatCard title="Extra service and parts" state={STATE_LABEL[request.status]} live={isOpen}>
+    <ChatCard
+      title="Extra service and parts"
+      // The worker raised it, so only the client is being waited on.
+      state={isOpen && !canAnswer ? 'Waiting for the client' : STATE_LABEL[request.status]}
+      live={isOpen}
+    >
       <View className="gap-1">
         {request.items.map((item, index) => (
           <View key={`${item.label}-${index}`} className="flex-row justify-between gap-3">

@@ -2,14 +2,23 @@ import { api } from '@/lib/api';
 import type { NotificationsPage } from './notifications.types';
 import type { PushRegistration } from './push';
 
-/** Where a device token is handed to the backend, and taken back on logout. */
+/**
+ * Where a device token is handed to the backend, and taken back on logout.
+ *
+ * It goes to the **push** module, not to notifications: that is where the
+ * backend already keeps "how do we reach this person with the app closed",
+ * one row per browser and now per phone (`PushSubscription.provider`).
+ */
 export const notificationsService = {
   async registerDevice(registration: PushRegistration): Promise<void> {
-    await api.post('/notifications/devices', registration);
+    await api.post('/push/device', {
+      token: registration.token,
+      platform: registration.platform,
+    });
   },
 
   async unregisterDevice(token: string): Promise<void> {
-    await api.delete(`/notifications/devices/${encodeURIComponent(token)}`);
+    await api.delete(`/push/device/${encodeURIComponent(token)}`);
   },
 
   /** The newest first; `before` is the createdAt of the last one shown. */

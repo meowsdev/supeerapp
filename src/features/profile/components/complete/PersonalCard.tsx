@@ -3,12 +3,12 @@ import { AppText, Input, SectionCard } from '@/components/ui';
 import { UsernameTick } from './UsernameTick';
 import type { UsernameState } from '../../hooks/useUsernameCheck';
 
-/** `0184****224`: enough of the number to recognise, not enough to read out. */
-export const maskPhone = (phone: string) => {
-  const digits = phone.replace(/\D/g, '').replace(/^88/, '');
-  if (digits.length < 8) return digits;
-  return `${digits.slice(0, 4)}****${digits.slice(-3)}`;
-};
+/**
+ * The number as the person types it here: the local 11 digits, without +88.
+ * It is their own, so it is never masked — the backend only hides other people's
+ * (`protectContactDetails` leaves the viewer's own alone).
+ */
+const localPhone = (phone: string) => phone.replace(/\D/g, '').replace(/^88/, '');
 
 type Props = {
   name: string;
@@ -59,7 +59,7 @@ export function PersonalCard(props: Props) {
       <Input
         label="Phone Number"
         tone="form"
-        value={maskPhone(props.phone)}
+        value={localPhone(props.phone)}
         editable={false}
         className="text-muted"
       />

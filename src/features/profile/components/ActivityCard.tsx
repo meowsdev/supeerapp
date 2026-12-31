@@ -1,27 +1,11 @@
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { ChartLineData01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { View } from 'react-native';
-import { AppText, SectionCard, Skeleton } from '@/components/ui';
+import { AppText, SectionCard, Skeleton, StatTile } from '@/components/ui';
 import { formatAmount, formatDate } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
 import type { MyActivity } from '../profile.types';
-
-/** One figure of the three. Same box, so the row reads as one line of numbers. */
-function Stat({ label, value }: { label: string; value: string }) {
-  const t = useT();
-
-  return (
-    <View className="flex-1 items-center gap-0.5 rounded-xl bg-surface p-3">
-      <AppText variant="bodyStrong" numberOfLines={1}>
-        {value}
-      </AppText>
-      <AppText variant="caption" numberOfLines={2} className="text-center">
-        {t(label)}
-      </AppText>
-    </View>
-  );
-}
 
 type Props = {
   activity?: MyActivity;
@@ -47,12 +31,14 @@ export function ActivityCard({ activity, loading = false, earns = false }: Props
         </View>
       ) : (
         <View className="flex-row gap-2">
-          <Stat label="Completed orders" value={String(activity?.completedOrders ?? 0)} />
-          <Stat
+          <StatTile align="center" label="Completed orders" value={String(activity?.completedOrders ?? 0)} />
+          <StatTile
+            align="center"
             label="Rating"
             value={`${(activity?.rating ?? 0).toFixed(1)} (${activity?.count ?? 0})`}
           />
-          <Stat
+          <StatTile
+            align="center"
             label={earns ? 'Total earned' : 'Total spent'}
             value={formatAmount(activity?.totalAmount ?? 0)}
           />

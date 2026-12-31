@@ -43,3 +43,22 @@ export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
   REJECTED: 'Rejected',
   REPLACED: 'Replaced by a new price',
 };
+
+/** One line as the worker writes it: what it is, what it costs, and whether it is a maybe. */
+export type NewQuoteItem = {
+  label: string;
+  amount: number;
+  type?: QuoteItemType;
+  purpose?: string;
+  isOptional?: boolean;
+};
+
+/** A price being sent (`POST /orders/:id/quotes`). */
+export type NewOrderQuote = {
+  items: NewQuoteItem[];
+  note?: string;
+  /** Digital work only: the delivery day this price is for, YYYY-MM-DD. */
+  deadline?: string;
+  /** Digital work only: how many free revision rounds the price includes. */
+  freeRevisions?: number;
+};

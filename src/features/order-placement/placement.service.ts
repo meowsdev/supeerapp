@@ -3,6 +3,7 @@ import type {
   DistrictOption,
   OrderConfirmNotice,
   PlaceCartRequest,
+  PartnerOrderRequest,
   PlaceCustomRequest,
   PlacedOrder,
   PriceQuote,
@@ -46,6 +47,16 @@ export const placementService = {
   /** A custom request: placed with no price, exactly as the web places it. */
   async placeCustom(body: PlaceCustomRequest): Promise<{ order: PlacedOrder }> {
     const { data } = await api.post<{ order: PlacedOrder }>('/order-placement/custom', body);
+    return data;
+  },
+
+  /**
+   * A Partner's or Specialist's own order for one of their clients. It is
+   * theirs at once and is never offered to another partner; a specialist's
+   * goes to the partner they work for, with the specialist on it.
+   */
+  async placeForClient(body: PartnerOrderRequest): Promise<{ order: PlacedOrder }> {
+    const { data } = await api.post<{ order: PlacedOrder }>('/order-placement/partner/custom', body);
     return data;
   },
 

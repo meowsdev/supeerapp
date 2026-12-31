@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useOrderReceipt } from '@/features/invoice/hooks/useOrderReceipt';
 import type { ApiOrder } from '@/features/orders/orders.types';
 import type { Role } from '@/types/role.types';
 import { OrderActionsSheet } from './OrderActionsSheet';
 import { RevisionRequestSheet } from './RevisionRequestSheet';
 import { ScheduleChangeSheet } from './ScheduleChangeSheet';
+import { WorkerSheets, useMarkArrived } from './WorkerSheets';
 import { orderActions, type OrderActionKey } from './order-actions';
 
 /**
@@ -23,6 +25,8 @@ export function OrderActionsHost({
   onClose: () => void;
 }) {
   const [action, setAction] = useState<OrderActionKey | null>(null);
+  const markArrived = useMarkArrived(order.id);
+  const receipt = useOrderReceipt(order.id);
 
   return (
     <>
@@ -32,7 +36,10 @@ export function OrderActionsHost({
         onClose={onClose}
         onPick={(picked) => {
           onClose();
-          setAction(picked.key);
+          // Two actions have nothing to fill in: they just go.
+          if (picked.key === 'arrived') markArrived.mutate();
+          else if (picked.key === 'invoice') void receipt.share();
+          else setAction(picked.key);
         }}
       />
 
@@ -47,6 +54,8 @@ export function OrderActionsHost({
         open={action === 'schedule'}
         onClose={() => setAction(null)}
       />
+
+      <WorkerSheets order={order} action={action} onClose={() => setAction(null)} />
     </>
   );
 }

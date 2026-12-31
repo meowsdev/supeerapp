@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import type { OrderQuote } from './quote.types';
+import type { NewOrderQuote, OrderQuote } from './quote.types';
 
 /**
  * The prices a partner sends for a custom order, and the client's answer —
@@ -9,6 +9,12 @@ export const quoteService = {
   /** Every price sent for this order, oldest first, as the backend orders them. */
   async list(orderId: string): Promise<OrderQuote[]> {
     const { data } = await api.get<OrderQuote[]>(`/orders/${orderId}/quotes`);
+    return data;
+  },
+
+  /** The worker sends a price: its lines, a note, and a digital order's new deadline. */
+  async create(orderId: string, body: NewOrderQuote): Promise<OrderQuote> {
+    const { data } = await api.post<OrderQuote>(`/orders/${orderId}/quotes`, body);
     return data;
   },
 

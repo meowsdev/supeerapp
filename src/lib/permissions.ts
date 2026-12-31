@@ -6,6 +6,8 @@ import type { Role } from '@/types/role.types';
  */
 export const PERMISSIONS = [
   'order.place',
+  /** Booking for a client of their own, by phone number: a worker, not a client. */
+  'order.bookForClient',
   'order.work',
   'chat.use',
   'earnings.view',
@@ -16,8 +18,8 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const BY_ROLE: Record<Role, readonly Permission[]> = {
   CLIENT: ['order.place', 'chat.use'],
-  PARTNER: ['order.work', 'chat.use', 'earnings.view', 'team.manage'],
-  SPECIALIST: ['order.work', 'chat.use', 'earnings.view'],
+  PARTNER: ['order.bookForClient', 'order.work', 'chat.use', 'earnings.view', 'team.manage'],
+  SPECIALIST: ['order.bookForClient', 'order.work', 'chat.use', 'earnings.view'],
 };
 
 export function permissionsFor(role: Role | null): readonly Permission[] {

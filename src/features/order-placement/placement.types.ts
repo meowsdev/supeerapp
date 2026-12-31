@@ -87,3 +87,30 @@ export type OrderConfirmNotice = {
   digitalPoints: string[];
   agreeLabel: string;
 };
+
+/**
+ * A Partner's (or Specialist's) own order for a client of theirs, by phone
+ * number: the same form an admin fills, less what only the office may send.
+ * The service is typed by hand, because it is not in the catalog; the price
+ * is optional, and left out the order waits for the price the worker sends
+ * after the visit, exactly as a client's custom request does.
+ */
+export type PartnerOrderRequest = {
+  /** E.164, as the backend's validator wants it: +8801712345678. */
+  clientPhone: string;
+  clientName?: string;
+  mainServiceName: string;
+  subServiceName: string;
+  description?: string;
+  /** Optional: the catalog main service it belongs to, so it opens in that chat tab. */
+  categoryId?: string;
+  /** Left out: the order waits for a price. */
+  price?: number;
+  districtId: number;
+  upazilaId: number;
+  addressDetail: string;
+  /** YYYY-MM-DD. */
+  scheduledDate: string;
+  /** "08:00 AM - 10:00 AM". */
+  timeSlot: string;
+};

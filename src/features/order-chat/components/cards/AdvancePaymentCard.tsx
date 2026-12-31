@@ -3,15 +3,8 @@ import { AppText } from '@/components/ui';
 import type { ApiOrder, OrderAdvancePayment } from '@/features/orders/orders.types';
 import { formatAmount, formatTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { paymentMethodLabel } from '@/lib/payment-labels';
 import { ChatCard } from './ChatCard';
-
-/** How a payment's method reads; anything else shows the backend's own word. */
-const METHOD_LABEL: Record<string, string> = {
-  CASH: 'cash',
-  BKASH: 'bKash',
-  NAGAD: 'Nagad',
-  CARD: 'card',
-};
 
 /** One line of the receipt: what it is, and the money beside it. */
 function Line({ label, value }: { label: string; value: string }) {
@@ -49,7 +42,7 @@ export function AdvancePaymentCard({
   return (
     <ChatCard title={isMine ? 'Advance payment complete' : 'The client paid an advance'}>
       <Line label="This payment" value={formatAmount(Number(payment.amount))} />
-      <Line label="Paid by" value={t(METHOD_LABEL[payment.method] ?? payment.method)} />
+      <Line label="Paid by" value={t(paymentMethodLabel(payment.method))} />
       <Line label="Total bill" value={formatAmount(bill)} />
       <Line label="Paid so far" value={formatAmount(bill - dueAfter)} />
 

@@ -71,37 +71,44 @@ export function Button({
   const rounded = pill ? 'rounded-full' : 'rounded-xl';
   const body = `${SIZES[size]} items-center justify-center`;
 
+  /*
+   * Loading hides the label but keeps it laid out, with the spinner over it:
+   * swapping it out shrinks a button that is not full width to a square, and
+   * the row it sits in jumps at the very moment it is being tapped.
+   */
   const content = (
     <View className={`${body} flex-row gap-2`}>
+      <View className={`flex-row items-center gap-2 ${loading ? 'opacity-0' : ''}`}>
+        {icon ? (
+          <HugeiconsIcon
+            icon={icon}
+            size={size === 'xs' ? 15 : 17}
+            color={markColor}
+            strokeWidth={1.9}
+          />
+        ) : null}
+        <AppText
+          variant={size === 'xs' ? 'label' : 'bodyStrong'}
+          numberOfLines={1}
+          className={variant === 'danger' ? 'text-danger' : quiet ? 'text-ink' : 'text-white'}
+        >
+          {label}
+        </AppText>
+        {trailingIcon ? (
+          <HugeiconsIcon
+            icon={trailingIcon}
+            size={size === 'xs' ? 15 : 19}
+            color={markColor}
+            strokeWidth={1.9}
+          />
+        ) : null}
+      </View>
+
       {loading ? (
-        <ActivityIndicator size="small" color={markColor} />
-      ) : (
-        <>
-          {icon ? (
-            <HugeiconsIcon
-              icon={icon}
-              size={size === 'xs' ? 15 : 17}
-              color={markColor}
-              strokeWidth={1.9}
-            />
-          ) : null}
-          <AppText
-            variant={size === 'xs' ? 'label' : 'bodyStrong'}
-            numberOfLines={1}
-            className={variant === 'danger' ? 'text-danger' : quiet ? 'text-ink' : 'text-white'}
-          >
-            {label}
-          </AppText>
-          {trailingIcon ? (
-            <HugeiconsIcon
-              icon={trailingIcon}
-              size={size === 'xs' ? 15 : 19}
-              color={markColor}
-              strokeWidth={1.9}
-            />
-          ) : null}
-        </>
-      )}
+        <View className="absolute inset-0 items-center justify-center">
+          <ActivityIndicator size="small" color={markColor} />
+        </View>
+      ) : null}
     </View>
   );
 

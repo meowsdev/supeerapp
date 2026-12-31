@@ -104,7 +104,8 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
       >
         <OrderCard
           order={order}
-          onPayNow={() => router.push('/due')}
+          // Only the client pays this bill; a worker sees the state, not a button.
+          onPayNow={role === 'CLIENT' ? () => router.push('/due') : undefined}
           onOpenDetails={() => setDetailsOpen(true)}
         />
 

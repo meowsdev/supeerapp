@@ -27,6 +27,7 @@ export { SheetShell } from './SheetShell';
 export { Skeleton } from './Skeleton';
 export { SoftBadge } from './SoftBadge';
 export { StarRow } from './StarRow';
+export { StatTile } from './StatTile';
 export { ToastHost } from './ToastHost';
 export { ToastMark } from './ToastMark';
 export { SoftTint } from './SoftTint';

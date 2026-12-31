@@ -308,13 +308,31 @@ When animation is wanted somewhere new, the owner says where; it is added there 
 
 ## The tab bar
 
-Four tabs (`features/navigation/tabs.ts`): **Services · Orders · Inbox · Shop** (Shop is faded: the marketplace is
-not built yet). The person's own profile is not a tab — it is their photo at the top right of the header, where a
-guest sees **Join Now**, the same place the web's rail keeps it.
+One list (`features/navigation/tabs.ts`): **Services · Orders · Inbox · Wallet · Shop** (Shop is faded: the
+marketplace is not built yet). Nobody sees all five — two of them belong to one side. The person's own profile is
+not a tab: it is their photo at the top right of the header, where a guest sees **Join Now**, the same place the
+web's rail keeps it.
 
 **Services is not a worker's tab** (owner, 2026-12-30). A Partner and a Specialist have nothing to buy here, so
-`hiddenFor` leaves it out of their bar and the route sends them to Orders, which is their day's work. A guest and a
-Client get all four. That is the whole of the per-role difference: one list in `tabs.ts`, never a second route tree.
+`hiddenFor` leaves it out of their bar and the route sends them to Orders, which is their day's work.
+
+**Wallet is a Partner's tab, and nobody else's** (owner, 2026-12-30). It is the worker's own money — balance,
+withdrawing, the due, the earnings — so `onlyFor: ['PARTNER']` keeps it out of a Client's bar and a guest's too;
+a Client's payments stay where they are, in the profile. So a guest and a Client get four tabs, a Partner four,
+a Specialist three. That is the whole of the per-role difference: one list in `tabs.ts`, never a second route tree.
+
+## A worker books for their own client
+
+A Partner or a Specialist has a `+` on the Orders tab, where a Client has one on the catalog
+(`can(role, 'order.bookForClient')`). It opens `order/for-client`, the form in
+`features/order-placement/components/partner/`: who it is for (the number alone is enough — a number
+the backend has never seen becomes a client account), the work typed by hand, the place and the day,
+and one optional price. It posts `/order-placement/partner/custom`, the web's own route: the order is
+theirs at once and is offered to nobody else, and a specialist's goes to the partner they work for with
+the specialist already on it. Left without a price, it waits for the one sent in the chat after the visit.
+
+There is **no client lookup** here, unlike the office's form: a worker must not read other people's
+names and addresses, and the backend gives them no route to.
 
 ## Three roles, and nothing else (mandatory)
 

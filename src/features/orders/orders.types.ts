@@ -110,6 +110,8 @@ export type ApiOrder = {
   referenceCode: string;
   orderStatus: OrderStatus;
   totalPrice: string | number;
+  /** What it was priced at when it was placed, before any change. The receipt falls back to it. */
+  originalPrice?: string | number | null;
   /** What is still owed on this order. The one number that says money is due. */
   dueAmount?: string | number | null;
   advancePaid?: string | number | null;
@@ -162,8 +164,13 @@ export type ApiOrder = {
     /** YYYY-MM-DD. */
     scheduledDate?: string | null;
     timeSlot?: string | null;
-    /** The priced lines, frozen when the order was placed. */
-    priceBreakdown?: { label: string; count: number; amount: string | number }[] | null;
+    /**
+     * The priced lines, frozen when the order was placed. `unitPrice` is the rate one of them went
+     * at; the backend writes it beside the count and the line's own total.
+     */
+    priceBreakdown?:
+      | { label: string; count: number; amount: string | number; unitPrice?: string | number | null }[]
+      | null;
   } | null;
 
   /*
@@ -252,6 +259,8 @@ export type OrderSummary = {
   mark: OrderMark;
   amount: number;
   scheduledAt: string | null;
+  /** When it ended: completed, or last touched if it was cancelled. Null while it runs. */
+  finishedAt: string | null;
   counterpartName: string;
   /** Shown beside the code, as the owner's screen has it: `@hamid`. */
   counterpartUsername: string;
@@ -343,6 +352,13 @@ function offerOf(order: ApiOrder): OrderOffer | null {
   return { expiresAt: order.myOfferExpiresAt, isReassign: Boolean(order.isReassignOffer) };
 }
 
+/** The month an order belongs to in the history: when it ended, not when it was booked. */
+function finishedAtOf(order: ApiOrder): string | null {
+  if (order.orderStatus === 'COMPLETED') return order.completedAt ?? order.updatedAt ?? null;
+  if (order.orderStatus === 'CANCELLED') return order.updatedAt ?? null;
+  return null;
+}
+
 export function toOrderSummary(order: ApiOrder, viewer: Role | null): OrderSummary {
   const other = counterpart(order, viewer);
   const booking = order.bookingDetail;
@@ -362,6 +378,7 @@ export function toOrderSummary(order: ApiOrder, viewer: Role | null): OrderSumma
     hasDue: hasMoneyDue(order),
     isPayable: canPayNow(order),
     scheduledAt: booking?.scheduledDate ?? null,
+    finishedAt: finishedAtOf(order),
     counterpartName: other.name,
     counterpartUsername: other.username,
     counterpartPhotoUrl: other.photo,

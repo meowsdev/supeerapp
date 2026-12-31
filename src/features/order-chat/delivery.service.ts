@@ -33,6 +33,12 @@ export const deliveryService = {
     return data;
   },
 
+  /** The worker hands the finished work over as a link. */
+  async add(orderId: string, body: { link: string; note?: string }): Promise<OrderDeliveryItem> {
+    const { data } = await api.post<OrderDeliveryItem>(`/orders/${orderId}/deliveries`, body);
+    return data;
+  },
+
   /** The client says the work is good, which closes the order. */
   async accept(orderId: string): Promise<void> {
     await api.post(`/orders/${orderId}/deliveries/accept`);

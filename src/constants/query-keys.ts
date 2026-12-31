@@ -21,6 +21,7 @@ export const queryKeys = {
     /** A digital order's handed-over work. */
     deliveries: (id: string) => ['orders', 'deliveries', id] as const,
     /** Every move this order's status made. */
+    specialists: (orderId: string) => ['orders', orderId, 'specialists'] as const,
     statusLog: (id: string) => ['orders', 'status-log', id] as const,
   },
 

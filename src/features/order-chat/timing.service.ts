@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import type { OrderTimeExtension } from './timing.types';
+import type { OrderTimeExtension, TimeExtensionKind } from './timing.types';
 
 /**
  * On-time service (docs, owner 2026-11): arriving, the asks for more time and
@@ -16,6 +16,23 @@ export const timingService = {
     const { data } = await api.patch<OrderTimeExtension>(
       `/orders/time-extensions/${extensionId}`,
       { accept }
+    );
+    return data;
+  },
+
+  /** The worker is at the client's door: the work clock starts now. */
+  async markArrived(orderId: string): Promise<void> {
+    await api.post(`/orders/${orderId}/arrived`);
+  },
+
+  /** The worker asks the client for more time to arrive, or to finish. */
+  async requestExtension(
+    orderId: string,
+    body: { kind: TimeExtensionKind; minutes: number; reason: string }
+  ): Promise<OrderTimeExtension> {
+    const { data } = await api.post<OrderTimeExtension>(
+      `/orders/${orderId}/time-extensions`,
+      body
     );
     return data;
   },

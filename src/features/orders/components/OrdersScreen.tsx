@@ -3,19 +3,36 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { BrandHeader, Screen, TAB_BAR_SPACE, useRefresh } from '@/components/layout';
-import { ChipRow, EmptyState, Skeleton } from '@/components/ui';
+import { ChipRow, EmptyState, Fab, SegmentedTabs, Skeleton, type SegmentItem } from '@/components/ui';
 import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { useT } from '@/lib/i18n';
+import { can } from '@/lib/permissions';
+import { useAuthStore } from '@/store/useAuthStore';
+import { userRole } from '@/types/user.types';
 import { useMyOrders } from '../hooks/useMyOrders';
+import { useOrderHistory } from '../hooks/useOrderHistory';
 import { ORDER_GROUPS, ORDER_GROUP_LABEL, type OrderGroup } from '../orders.types';
+import { OrderHistoryList } from './OrderHistoryList';
 import { OrderRow } from './OrderRow';
+
+/** Which list the tab shows: the orders on the go, or the ones that are over. */
+type OrdersView = 'LIVE' | 'HISTORY';
+
+const VIEWS: readonly SegmentItem<OrdersView>[] = [
+  { id: 'LIVE', label: 'Orders' },
+  { id: 'HISTORY', label: 'History' },
+];
 
 /** The order list. One screen for Client, Partner and Specialist alike. */
 export function OrdersScreen() {
   const t = useT();
+  const [view, setView] = useState<OrdersView>('LIVE');
   const [group, setGroup] = useState<OrderGroup | undefined>();
   const [search, setSearch] = useState('');
   const signedIn = useIsSignedIn();
+  // A worker books for a client of their own here, where a client has the
+  // catalog's + instead. One list, one button, decided by the permission.
+  const canBook = can(userRole(useAuthStore((state) => state.user)), 'order.bookForClient');
   const { data, isLoading, isError, refetch } = useMyOrders(undefined, signedIn);
   const reload = useCallback(() => refetch(), [refetch]);
   const refreshControl = useRefresh(reload);
@@ -44,6 +61,9 @@ export function OrdersScreen() {
     );
   }, [group, orders, search]);
 
+  // The orders that are over, cut into months. The same search box filters both lists.
+  const history = useOrderHistory(orders, search);
+
   // Browsing needs no account; a list of *your* orders does.
   if (!signedIn) {
     return (
@@ -63,13 +83,19 @@ export function OrdersScreen() {
     <Screen padded={false} edges={['top']} background="bg-field">
       <BrandHeader search={search} onSearch={setSearch} bell placeholder="Search orders..." />
 
-      <ChipRow
-        items={chips}
-        activeId={group}
-        onSelect={(id) => setGroup(id as OrderGroup | undefined)}
-        loading={isLoading}
-        solid
-      />
+      <View className="pb-1 pt-2">
+        <SegmentedTabs items={VIEWS} active={view} onSelect={setView} />
+      </View>
+
+      {view === 'LIVE' ? (
+        <ChipRow
+          items={chips}
+          activeId={group}
+          onSelect={(id) => setGroup(id as OrderGroup | undefined)}
+          loading={isLoading}
+          solid
+        />
+      ) : null}
 
       {isLoading ? (
         <View className="mx-2 mt-3 gap-2">
@@ -79,6 +105,8 @@ export function OrdersScreen() {
         </View>
       ) : isError ? (
         <EmptyState title="Could not load your orders" actionLabel="Try again" onAction={reload} />
+      ) : view === 'HISTORY' ? (
+        <OrderHistoryList rows={history} refreshControl={refreshControl} />
       ) : (
         // One white card holding every row, with the canvas showing down both
         // sides and a hairline of canvas between the rows (owner's screen).
@@ -94,6 +122,10 @@ export function OrdersScreen() {
           />
         </View>
       )}
+
+      {canBook ? (
+        <Fab bottom={TAB_BAR_SPACE} onPress={() => router.push('/order/for-client')} />
+      ) : null}
     </Screen>
   );
 }

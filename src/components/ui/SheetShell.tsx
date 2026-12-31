@@ -2,6 +2,8 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
+import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { colors } from '@/theme';
 
 type Props = {
@@ -16,13 +18,21 @@ type Props = {
  * Every bottom sheet in the app: it rises from the bottom over a dim screen,
  * with the grabber and the ✕ the design has. What is inside scrolls; the
  * footer stays put.
+ *
+ * A sheet is drawn in a transparent Modal, and Android does not resize that
+ * window for the keyboard, so without these two the keys land on top of the
+ * whole sheet: the field being typed in, the total and the footer button all
+ * disappear. The sheet lifts by the keyboard's height and scrolls the focused
+ * field above it, as every scrolling screen does.
  */
 export function SheetShell({ open, onClose, children, footer }: Props) {
   const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardInset();
+  const keyboardScroll = useKeyboardAwareScroll();
 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View className="flex-1 justify-end bg-ink/40">
+      <View style={{ paddingBottom: keyboard }} className="flex-1 justify-end bg-ink/40">
         <Pressable className="flex-1" onPress={onClose} />
 
         <View
@@ -39,7 +49,11 @@ export function SheetShell({ open, onClose, children, footer }: Props) {
             <HugeiconsIcon icon={Cancel01Icon} size={18} color={colors.ink} strokeWidth={2} />
           </Pressable>
 
-          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            {...keyboardScroll}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             {children}
           </ScrollView>
 
