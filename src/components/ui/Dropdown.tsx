@@ -18,6 +18,12 @@ type Props = {
   items: DropdownItem[];
   selectedKey?: string;
   onSelect: (key: string) => void;
+  /**
+   * The thing it hangs under fills the space it was given, instead of hugging its own content: half of a
+   * `SegmentedTabs` track, a full-width field. Without it the two wrappers here have no size of their own,
+   * so a child asking for `h-full` gets nothing to fill and collapses out of its place.
+   */
+  fill?: boolean;
 };
 
 const ROW_HEIGHT = 48;
@@ -30,7 +36,7 @@ const EDGE = 12;
  * for a short choice (two or three options). A long list (districts) still
  * uses a sheet; this would run off the screen.
  */
-export function Dropdown({ children, items, selectedKey, onSelect }: Props) {
+export function Dropdown({ children, items, selectedKey, onSelect, fill = false }: Props) {
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const [box, setBox] = useState<{ top: number; left: number; width: number } | null>(null);
 
@@ -52,8 +58,10 @@ export function Dropdown({ children, items, selectedKey, onSelect }: Props) {
   };
 
   return (
-    <View ref={anchor} collapsable={false}>
-      <Pressable onPress={open}>{children}</Pressable>
+    <View ref={anchor} collapsable={false} className={fill ? 'flex-1' : undefined}>
+      <Pressable onPress={open} className={fill ? 'flex-1' : undefined}>
+        {children}
+      </Pressable>
 
       <Modal visible={Boolean(box)} transparent animationType="fade" onRequestClose={() => setBox(null)}>
         <Pressable className="flex-1" onPress={() => setBox(null)}>

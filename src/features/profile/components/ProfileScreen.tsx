@@ -14,6 +14,7 @@ import { SupportEntryButton } from '@/features/support/components/SupportEntryBu
 import { SwitchAccountRow } from '@/features/switch-account/components/SwitchAccountRow';
 import { SitePagesSection } from '@/features/site-pages/components/SitePagesSection';
 import { CompanyInfoRow } from '@/features/company/components/CompanyInfoRow';
+import { MarketingCard } from '@/features/profile-marketing/components/MarketingCard';
 import { useMyActivity } from '../hooks/useMyActivity';
 import { useProfileForm } from '../hooks/useProfileForm';
 import { ActivityCard } from './ActivityCard';
@@ -103,6 +104,9 @@ export function ProfileScreen() {
 
             {/* A worker's own two lists: what reaches them, and from where. */}
             {works ? <OfferingsCard /> : null}
+
+            {/* Their public page and what it brought in. A partner's shop window; nobody else has one. */}
+            <MarketingCard isPartner={role === 'PARTNER'} />
 
             <ActivityCard
               activity={activity.data}

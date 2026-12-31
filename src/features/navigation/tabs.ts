@@ -16,7 +16,7 @@ export type TabDefinition = {
   /** Shown, but faded: the screen behind it is not built yet. */
   comingSoon?: boolean;
   /** The unread count this tab carries on its corner. */
-  badge?: 'notifications';
+  badge?: 'messages';
   /**
    * The roles this tab is not for. A worker has no catalog to buy from, so
    * Services is not theirs (owner, 2026-12-30); a guest, who is in no role,
@@ -33,7 +33,7 @@ export type TabDefinition = {
 export const TABS: readonly TabDefinition[] = [
   { name: 'index', title: 'Services', icon: 'services', hiddenFor: ['PARTNER', 'SPECIALIST'] },
   { name: 'orders', title: 'Orders', icon: 'orders' },
-  { name: 'inbox', title: 'Inbox', icon: 'inbox', badge: 'notifications' },
+  { name: 'inbox', title: 'Inbox', icon: 'inbox', badge: 'messages' },
   { name: 'wallet', title: 'Wallet', icon: 'wallet', onlyFor: ['PARTNER'] },
   { name: 'shop', title: 'Shop', icon: 'shop', comingSoon: true },
 ];

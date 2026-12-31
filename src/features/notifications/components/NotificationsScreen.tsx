@@ -2,15 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import {
-  BrandHeader,
-  CollapsingChrome,
-  Screen,
-  TAB_BAR_SPACE,
-  useChromeScroll,
-  useRefresh,
-} from '@/components/layout';
-import { AppText, ChipRow, EmptyState, Skeleton } from '@/components/ui';
+import { Header, Screen, useRefresh } from '@/components/layout';
+import { AppText, ChipRow, EmptyState, SearchField, Skeleton } from '@/components/ui';
 import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
@@ -27,8 +20,11 @@ const matchesFilter = (item: AppNotification, filter?: NotificationFilter) =>
   filter === 'Unread' ? !item.readAt : filter === 'Read' ? Boolean(item.readAt) : true;
 
 /**
- * The bell's list: answers to order requests and the office's notices. The
- * search and the chips roll away while it is read (`CollapsingChrome`).
+ * The bell's list: answers to order requests and the office's notices.
+ *
+ * It is reached from the bell on the Inbox's header (owner, 2026-12-31), so it
+ * is a pushed screen with a back arrow, not a tab with the app's three-part
+ * band. Its band does not roll away: the one that does belongs to a tab.
  */
 export function NotificationsScreen() {
   const t = useT();
@@ -38,7 +34,6 @@ export function NotificationsScreen() {
   const feed = useNotificationFeed();
   const { items, markRead, markAllRead, reload } = feed;
   const refreshControl = useRefresh(reload);
-  const chromeScroll = useChromeScroll();
 
   const chips = useMemo(
     () =>
@@ -78,7 +73,7 @@ export function NotificationsScreen() {
   if (!signedIn) {
     return (
       <Screen padded={false} edges={['top']}>
-        <BrandHeader search={search} onSearch={setSearch} placeholder="Search notifications..." />
+        <Header title="Notifications" showBack />
         <EmptyState
           title="Log in to see your notifications"
           hint="Answers to your orders arrive here."
@@ -91,27 +86,38 @@ export function NotificationsScreen() {
 
   return (
     <Screen padded={false} edges={['top']}>
-      <CollapsingChrome>
-        <BrandHeader search={search} onSearch={setSearch} placeholder="Search notifications..." />
+      <Header
+        title="Notifications"
+        showBack
+        right={
+          feed.unreadCount > 0 ? (
+            <Pressable
+              onPress={() => markAllRead.mutate()}
+              disabled={markAllRead.isPending}
+              hitSlop={8}
+            >
+              <AppText variant="label" className="text-primary">
+                {t('Mark all read')}
+              </AppText>
+            </Pressable>
+          ) : null
+        }
+      />
 
-        <ChipRow
-          items={chips}
-          activeId={filter}
-          onSelect={(id) => setFilter(id as NotificationFilter | undefined)}
-          loading={feed.isLoading}
+      <View className="px-4 pb-2">
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder="Search notifications..."
         />
-      </CollapsingChrome>
-
-      <View className="flex-row items-center justify-between px-4 pb-1.5">
-        <AppText variant="label">{t('Notifications')}</AppText>
-        {feed.unreadCount > 0 ? (
-          <Pressable onPress={() => markAllRead.mutate()} disabled={markAllRead.isPending} hitSlop={8}>
-            <AppText variant="label" className="text-primary">
-              {t('Mark all read')}
-            </AppText>
-          </Pressable>
-        ) : null}
       </View>
+
+      <ChipRow
+        items={chips}
+        activeId={filter}
+        onSelect={(id) => setFilter(id as NotificationFilter | undefined)}
+        loading={feed.isLoading}
+      />
 
       {feed.isLoading ? (
         <View className="mx-2 gap-2">
@@ -133,8 +139,7 @@ export function NotificationsScreen() {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <NotificationRow item={item} onPress={open} />}
             refreshControl={refreshControl}
-            {...chromeScroll}
-            contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
+            contentContainerStyle={{ paddingBottom: 16 }}
             ItemSeparatorComponent={() => <View className="h-px bg-field" />}
             onEndReached={feed.loadMore}
             onEndReachedThreshold={0.4}

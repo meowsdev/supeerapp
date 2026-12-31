@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInRight, FadeOutRight, LinearTransition } from 'react-native-reanimated';
-import { Avatar, MenuLogo, SearchField } from '@/components/ui';
+import { Avatar, MenuLogo, NotificationBell, SearchField, UnreadBadge } from '@/components/ui';
+import { useNotificationUnread } from '@/features/notifications/hooks/useNotifications';
 import { JoinNowButton } from './JoinNowButton';
 import { CompanyDrawer } from '@/features/company/components/CompanyDrawer';
 import { useT } from '@/lib/i18n';
@@ -23,9 +24,10 @@ type Props = {
  * the right — Join Now while they are a guest, their photo once they are in,
  * which is where the web's rail keeps the profile too.
  *
- * Three things, and the same three on Services, Orders and Inbox alike (owner,
- * 2026-12-31). The orders list used to carry a bell here as well; the Inbox tab
- * is the way to that news, and it counts the unread itself.
+ * Four things once they are signed in: the bell sits between the search and
+ * their photo, with its unread count (owner, 2026-12-31). A guest has no news
+ * waiting, so they see Join Now there and no bell. The same header on
+ * Services, Orders and Inbox alike.
  *
  * The band is 94px: the 70px search pill with 12px of air above and below it,
  * so it clears the status bar and sits the same 12px from the kind tabs under
@@ -41,7 +43,11 @@ type Props = {
  * the field is let go. A signed-in person's photo stays put — it is how they
  * reach their profile, not an offer.
  */
-export function BrandHeader({ search, onSearch, placeholder = 'Search services' }: Props) {
+export function BrandHeader({
+  search,
+  onSearch,
+  placeholder = 'Search services',
+}: Props) {
   const t = useT();
   const user = useAuthStore((state) => state.user);
   const [companyOpen, setCompanyOpen] = useState(false);
@@ -78,6 +84,8 @@ export function BrandHeader({ search, onSearch, placeholder = 'Search services' 
         />
       </Animated.View>
 
+      {user && !searching ? <NewsBell /> : null}
+
       {user ? (
         <Pressable onPress={() => router.push('/profile')} hitSlop={8}>
           <Avatar name={user.name ?? '?'} photoUrl={user.profilePhoto} seed={user.id} size={44} />
@@ -93,5 +101,23 @@ export function BrandHeader({ search, onSearch, placeholder = 'Search services' 
 
       <CompanyDrawer open={companyOpen} onClose={() => setCompanyOpen(false)} />
     </View>
+  );
+}
+
+/** The bell and how much news is waiting behind it. */
+function NewsBell() {
+  const t = useT();
+  const unread = useNotificationUnread();
+
+  return (
+    <Pressable
+      onPress={() => router.push('/notifications')}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={t('Notifications')}
+    >
+      <NotificationBell />
+      <UnreadBadge count={unread} />
+    </Pressable>
   );
 }

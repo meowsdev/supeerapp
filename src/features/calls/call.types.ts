@@ -4,8 +4,11 @@
  * again in lib/call/call-types.ts. Guide: docs/calls.md.
  */
 
-/** Where a call is started from. ORDER: the order's chat tab (group). SUPPORT: a support thread (1-to-1). */
-export type CallScope = 'ORDER' | 'SUPPORT';
+/**
+ * Where a call is started from. ORDER: the order's chat tab (group). SUPPORT: a support thread (1-to-1).
+ * CHAT: a thread with one partner, from the Inbox (1-to-1, owner 2026-12-31).
+ */
+export type CallScope = 'ORDER' | 'SUPPORT' | 'CHAT';
 export type CallKind = 'AUDIO' | 'VIDEO';
 export type CallMode = 'GROUP' | 'DIRECT';
 

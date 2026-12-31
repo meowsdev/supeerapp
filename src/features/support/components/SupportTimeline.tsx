@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { DaySeparator, startsNewDay } from '@/features/order-chat/components/DaySeparator';
+import { DaySeparator, startsNewDay } from '@/features/chat/components/DaySeparator';
 import type { SupportMessage } from '../support.types';
 import { SupportBubble } from './SupportBubble';
 

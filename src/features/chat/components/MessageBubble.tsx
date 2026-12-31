@@ -3,7 +3,7 @@ import { AppText, RemotePicture, VoiceMessagePlayer } from '@/components/ui';
 import { formatTime } from '@/lib/format';
 import { isUploadPath } from '@/lib/media-url';
 import { openImageViewer } from '@/store/useImageViewerStore';
-import type { ChatMessage, ChatReadPerson } from '../order-chat.types';
+import type { ChatMessage, ChatReadPerson } from '@/features/chat/chat.types';
 import { MessageTicks } from './MessageTicks';
 
 /** WhatsApp gives each person in a group their own name colour, always the same one. */

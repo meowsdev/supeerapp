@@ -1,10 +1,16 @@
-/** One review someone was given, as the backend nests it. */
+/**
+ * One review someone was given, as the backend nests it
+ * (`partner-review/received-reviews.ts`, stripped of the admin-only fields).
+ * The order it was left on is its identity: a profile lists one review per order.
+ */
 export type ReceivedReview = {
-  id: string;
+  orderId: string;
+  referenceCode: string;
   rating: number;
-  comment?: string | null;
+  comment: string | null;
   createdAt: string;
-  byName?: string | null;
+  /** Who wrote it; null when that account has no name yet. */
+  fromName: string | null;
 };
 
 /**

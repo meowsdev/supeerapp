@@ -1,10 +1,10 @@
 import { TabScreen } from '@/components/layout';
-import { NotificationsScreen } from '@/features/notifications/components/NotificationsScreen';
+import { InboxScreen } from '@/features/inbox/components/InboxScreen';
 
 export default function InboxTab() {
   return (
     <TabScreen>
-      <NotificationsScreen />
+      <InboxScreen />
     </TabScreen>
   );
 }

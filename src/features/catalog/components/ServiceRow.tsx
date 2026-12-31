@@ -1,7 +1,8 @@
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { CheckmarkCircle02Icon, HeartHandshakeIcon, StarIcon } from '@hugeicons/core-free-icons';
 import { Pressable, View } from 'react-native';
-import { AppText, RemotePicture } from '@/components/ui';
+import { AppText, RemotePicture, stackedCorners } from '@/components/ui';
+import type { RowPlace } from '@/components/ui';
 import { useT } from '@/lib/i18n';
 import { formatAmount } from '@/lib/format';
 import { colors } from '@/theme';
@@ -12,13 +13,19 @@ const AVATAR = 64;
 /**
  * One main service: its own chat, as on the web. The subtitle names the
  * partners who do it, or what it starts from while there are none yet.
+ *
+ * The owner's frames fix its shape (2026-12-31): 92px tall, 10px of air down
+ * both sides, 14px between the picture and the words.
  */
 export function ServiceRow({
   service,
   onPress,
+  place = 'only',
 }: {
   service: CatalogMainService;
   onPress: () => void;
+  /** Which corners this row rounds. The list says, not the row. */
+  place?: RowPlace;
 }) {
   const t = useT();
   const rating = service.rating?.average ?? null;
@@ -34,7 +41,7 @@ export function ServiceRow({
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-2xl bg-white px-3 py-2.5"
+      className={`h-[92px] flex-row items-center gap-[14px] bg-white px-[10px] ${stackedCorners(place)}`}
     >
       <RemotePicture source={service.iconUrl ?? service.imageUrl} size={AVATAR} />
 

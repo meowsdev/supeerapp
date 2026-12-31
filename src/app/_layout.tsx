@@ -34,6 +34,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="(auth)" options={{ presentation: 'transparentModal', animation: 'fade' }} />
         <Stack.Screen name="order/[id]" />
+        <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="notifications" />
         <Stack.Screen name="order/for-client" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="due" />

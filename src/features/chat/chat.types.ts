@@ -1,3 +1,8 @@
+/**
+ * What every chat in the app is made of, whichever chat it is: an order's, the Inbox's own thread with one
+ * partner, or Support. Anything that belongs to one of them alone stays with that feature.
+ */
+
 /** The backend's `MessageType` enum (prisma/schema.prisma). */
 export const MESSAGE_TYPES = [
   'TEXT',
@@ -35,10 +40,10 @@ export type ChatMessage = {
   sender?: MessageSender | null;
 };
 
-/** The conversation an order's chat lives in: one per client and service category. */
+/** A conversation, by its id alone: what every message call carries. */
 export type ChatSession = { id: string };
 
-/** One person in an order's chat, and how far they have read it. */
+/** One person in a chat, and how far they have read it: the ticks on my own messages. */
 export type ChatReadPerson = {
   userId: string;
   role: 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'COUNSELOR' | 'ADMIN';

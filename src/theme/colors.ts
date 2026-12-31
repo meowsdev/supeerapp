@@ -9,6 +9,8 @@ export const colors = {
   primary: '#38C792',
   brandPink: '#FF63A0',
   brandRed: '#FC413D',
+  /** Join Now's own red, from the owner's Figma (2026-12-31). Nothing else uses it. */
+  joinNowRed: '#EA4335',
   brandYellow: '#FFD60C',
   brandGreen: '#38C792',
   brandBlue: '#3388FE',
@@ -41,6 +43,21 @@ export const gradients = {
   /** The highlighted action (schedule, payment accents). */
   warm: [colors.brandPink, colors.brandRed] as const,
   /**
+   * Join Now alone (owner's Figma, 2026-12-31): #FF63A0 → #EA4335 at 45°, the
+   * pink at the top and the red at the bottom. It keeps its own red rather
+   * than the brand's #FC413D, and its own stops rather than `warm`, so Tap to
+   * Schedule and the + are left exactly as they were.
+   *
+   * The end is `x: 0.45`, not the far corner: these two numbers are fractions
+   * of the button, so a corner-to-corner line across a button twice as wide as
+   * it is tall comes out at 27°, which sweeps left to right instead. 0.45
+   * holds the sweep near 45° in real pixels for both the English button and
+   * the wider Bangla one — that is why it is not a round number.
+   */
+  joinNow: [colors.brandPink, colors.joinNowRed] as const,
+  joinNowStart: { x: 0, y: 0 },
+  joinNowEnd: { x: 0.45, y: 1 },
+  /**
    * The airy tint a picked chip, pill or row wears over white — master-web's
    * `chip-soft` (`--gradient-soft`). It is not an action, so it stays faint.
    */
@@ -48,6 +65,17 @@ export const gradients = {
     'rgba(255, 214, 12, 0.28)',
     'rgba(56, 199, 146, 0.24)',
     'rgba(51, 136, 254, 0.28)',
+  ] as const,
+  /**
+   * The canvas coming up out of nothing: the soft scrim under the floating tab
+   * bar (owner, 2026-12-31), so a list does not read sharply right up to the
+   * bar's edge. `canvas` is #EEF0F9; the two faded stops are the same colour,
+   * which is why they are written out here rather than mixed in a component.
+   */
+  canvasFade: [
+    'rgba(238, 240, 249, 0)',
+    'rgba(238, 240, 249, 0.86)',
+    colors.canvas,
   ] as const,
   /** The same tint, warm: `chip-soft-warm`, only inside Tap to Schedule. */
   softWarm: ['rgba(255, 99, 160, 0.20)', 'rgba(252, 65, 61, 0.16)'] as const,

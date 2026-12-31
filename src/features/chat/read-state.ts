@@ -1,4 +1,4 @@
-import type { ChatReadPerson } from './order-chat.types';
+import type { ChatReadPerson } from '@/features/chat/chat.types';
 
 /** The people who had read the chat past this message, and those who had not. */
 export function splitBySeen(people: ChatReadPerson[], messageAt: string, senderId: string) {

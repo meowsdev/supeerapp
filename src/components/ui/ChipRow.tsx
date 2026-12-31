@@ -17,6 +17,11 @@ type Props = {
   loading?: boolean;
   /** Leave out to drop the "All" chip. */
   allLabel?: string | null;
+  /**
+   * A second choice pinned to the right of the row, which the chips scroll under: the Inbox's
+   * "All Services" list, once a category is picked. Leave it out and the row is chips alone.
+   */
+  trailing?: React.ReactNode;
 };
 
 /**
@@ -32,6 +37,7 @@ export function ChipRow({
   onSelect,
   loading = false,
   allLabel = 'All',
+  trailing,
 }: Props) {
   const t = useT();
 
@@ -40,7 +46,13 @@ export function ChipRow({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ alignItems: 'center', gap: 8, paddingHorizontal: 12 }}
+        contentContainerStyle={{
+          alignItems: 'center',
+          gap: 8,
+          paddingLeft: 12,
+          // The pinned choice must not sit on top of the last chip once the row is scrolled to its end.
+          paddingRight: trailing ? TRAILING_SPACE : 12,
+        }}
       >
         {loading
           ? [0, 1, 2].map((key) => (
@@ -66,6 +78,15 @@ export function ChipRow({
               )),
             ]}
       </ScrollView>
+
+      {trailing ? (
+        <View className="absolute right-3" pointerEvents="box-none">
+          {trailing}
+        </View>
+      ) : null}
     </View>
   );
 }
+
+/** How much of the row's right end the pinned choice takes. */
+const TRAILING_SPACE = 160;

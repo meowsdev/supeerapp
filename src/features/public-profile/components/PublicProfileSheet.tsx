@@ -41,11 +41,19 @@ export function PublicProfileSheet({
   onClose: () => void;
 }) {
   const t = useT();
-  const { data: profile, isLoading } = usePublicProfile(userId);
+  const { data: profile, isLoading, isError } = usePublicProfile(userId);
 
   return (
     <SheetShell open={Boolean(userId)} onClose={onClose}>
-      {isLoading || !profile ? (
+      {isError ? (
+        // A profile this viewer may not open, or a request that failed: say so, never a skeleton that never ends.
+        <View className="gap-1 pb-4">
+          <AppText variant="heading">{t('Profile not available')}</AppText>
+          <AppText variant="body" className="text-muted">
+            {t('This person has not shared their details with you.')}
+          </AppText>
+        </View>
+      ) : isLoading || !profile ? (
         <View className="gap-3 pb-4">
           <Skeleton className="size-16 rounded-full" />
           <Skeleton className="h-5 w-40 rounded-lg" />
@@ -98,10 +106,10 @@ export function PublicProfileSheet({
             <View className="gap-2">
               <AppText variant="label">{t('Reviews')}</AppText>
               {profile.stats.reviews.map((review) => (
-                <View key={review.id} className="gap-1 rounded-xl bg-surface p-3">
+                <View key={review.orderId} className="gap-1 rounded-xl bg-surface p-3">
                   <View className="flex-row items-center justify-between gap-2">
                     <AppText variant="bodyStrong" numberOfLines={1} className="shrink">
-                      {review.byName ?? t('Someone')}
+                      {review.fromName ?? t('Someone')}
                     </AppText>
                     <StarRow rating={review.rating} />
                   </View>

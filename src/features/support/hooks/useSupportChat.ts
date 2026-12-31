@@ -23,13 +23,22 @@ export function useSupportThread(enabled: boolean) {
   });
 }
 
-/** My unread count, for the dot on the Support row. No clock: the socket says when Support writes. */
-export function useSupportUnread(enabled: boolean) {
+/**
+ * My Support thread at a glance: the unread count and what was said last.
+ * The pinned Support row reads it; so does the profile's way in, through
+ * `useSupportUnread` below — one query, one request.
+ */
+export function useMyThreadSummary(enabled: boolean) {
   return useQuery({
     queryKey: queryKeys.support.mine,
     queryFn: supportService.mine,
     enabled,
-  }).data?.unreadCount ?? 0;
+  }).data;
+}
+
+/** My unread count, for the dot on the Support row. No clock: the socket says when Support writes. */
+export function useSupportUnread(enabled: boolean) {
+  return useMyThreadSummary(enabled)?.unreadCount ?? 0;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Refreshable, Screen } from '@/components/layout';
@@ -13,9 +13,10 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderChat } from '../hooks/useOrderChat';
 import { useOrderReadState } from '../hooks/useOrderReadState';
 import { useStatusLog } from '../hooks/useStatusLog';
-import { firstFailure } from '../attach-failure';
-import { ChatComposer } from './ChatComposer';
-import { ChatTimeline } from './ChatTimeline';
+import { firstFailure } from '@/features/chat/attach-failure';
+import { ChatComposer } from '@/features/chat/components/ChatComposer';
+import { ChatTimeline } from '@/features/chat/components/ChatTimeline';
+import { StatusLogLine } from './StatusLogLine';
 import { OrderCard } from './OrderCard';
 import { OrderChatBanners } from './OrderChatBanners';
 import { OrderChatHeader } from './OrderChatHeader';
@@ -50,6 +51,17 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
     void startCall({ scope: 'ORDER', scopeId: orderId }).then(setNotice);
   }, [orderId, startCall]);
   const statusLog = useStatusLog(orderId, signedIn);
+  // The status moves drawn where they happened, between the messages: the chat itself knows nothing about
+  // orders, so this screen hands them over already drawn (ChatTimeline's `extras`).
+  const statusEntries = useMemo(
+    () =>
+      statusLog.map((entry) => ({
+        id: entry.id,
+        at: entry.createdAt,
+        node: <StatusLogLine entry={entry} />,
+      })),
+    [statusLog]
+  );
   const readState = useOrderReadState(orderId, signedIn);
   const toBottom = useCallback(() => scroller.current?.scrollToEnd({ animated: false }), []);
 
@@ -111,7 +123,7 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
 
         <ChatTimeline
           messages={messages}
-          statusLog={statusLog}
+          extras={statusEntries}
           readState={readState}
           viewerId={viewer?.id}
           onCall={hasNoChat ? undefined : call}

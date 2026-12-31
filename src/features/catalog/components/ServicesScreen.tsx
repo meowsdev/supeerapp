@@ -10,7 +10,17 @@ import {
   useChromeScroll,
   useRefresh,
 } from '@/components/layout';
-import { ChipRow, EmptyState, Fab, RemotePicture, Skeleton } from '@/components/ui';
+import {
+  ChipRow,
+  EmptyState,
+  Fab,
+  ROW_GAP,
+  ROW_GUTTER,
+  RemotePicture,
+  Skeleton,
+  placeInStack,
+} from '@/components/ui';
+import { SupportChatRow } from '@/features/support/components/SupportChatRow';
 import { useMainServices, useServiceGroups } from '../hooks/useCatalog';
 import type { ServiceKind } from '../catalog.types';
 import { ServiceKindTabs } from './ServiceKindTabs';
@@ -26,6 +36,11 @@ const CHIP_ICON = 26;
  * The four bands above the list all have a fixed height, so the list starts in
  * the same place whether there is one service or a thousand. Reading a long
  * list rolls them away (`CollapsingChrome`); scrolling back brings them in.
+ *
+ * The office's own chat is pinned above the services, as the web pins it at
+ * the top of the same list (owner, 2026-12-31): it is outside the search and
+ * the chips, so it is on top whatever is being filtered, and a guest sees it
+ * too.
  */
 export function ServicesScreen() {
   const [kind, setKind] = useState<ServiceKind>('HOME');
@@ -41,6 +56,15 @@ export function ServicesScreen() {
   );
   const refreshControl = useRefresh(reload);
   const chromeScroll = useChromeScroll();
+
+  /* The pinned Support chat is the top card of the stack, so the first service
+     below it rounds nothing (`placeInStack`'s `pinnedAbove`). With no service
+     under it — a search that matched none — it is the whole block on its own. */
+  const support = (alone: boolean) => (
+    <View style={{ marginBottom: ROW_GAP }}>
+      <SupportChatRow place={alone ? 'only' : 'first'} />
+    </View>
+  );
 
   /* The admin's own category picture rides in front of the name, as on the web.
      A category with nothing uploaded is its name alone — never a stand-in icon. */
@@ -77,31 +101,40 @@ export function ServicesScreen() {
       </CollapsingChrome>
 
       {isLoading ? (
-        <View className="gap-2 px-3">
-          {[0, 1, 2, 3].map((key) => (
-            <Skeleton key={key} className="h-[80px] w-full rounded-xl" />
-          ))}
+        // The same stack the rows will fill, so nothing shifts when they land.
+        <View style={{ paddingHorizontal: ROW_GUTTER }}>
+          {support(false)}
+          <View style={{ gap: ROW_GAP }}>
+            {[0, 1, 2, 3].map((key) => (
+              <Skeleton key={key} className="h-[92px] w-full rounded-[4px]" />
+            ))}
+          </View>
         </View>
       ) : isError ? (
-        <EmptyState
-          title="Could not load the services"
-          actionLabel="Try again"
-          onAction={reload}
-        />
+        <View className="flex-1">
+          <View style={{ paddingHorizontal: ROW_GUTTER }}>{support(true)}</View>
+          <EmptyState
+            title="Could not load the services"
+            actionLabel="Try again"
+            onAction={reload}
+          />
+        </View>
       ) : (
         <FlashList
           data={shown}
           keyExtractor={(service) => service.id}
-          renderItem={({ item }) => (
+          renderItem={({ item, index }) => (
             <ServiceRow
               service={item}
+              place={placeInStack(index, shown.length, true)}
               onPress={() => router.push({ pathname: '/service/[id]', params: { id: item.id } })}
             />
           )}
+          ListHeaderComponent={support(shown.length === 0)}
           refreshControl={refreshControl}
           {...chromeScroll}
-          contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: TAB_BAR_SPACE }}
-          ItemSeparatorComponent={() => <View className="h-1.5" />}
+          contentContainerStyle={{ paddingHorizontal: ROW_GUTTER, paddingBottom: TAB_BAR_SPACE }}
+          ItemSeparatorComponent={() => <View style={{ height: ROW_GAP }} />}
           ListEmptyComponent={<EmptyState title="No services here yet" />}
           keyboardShouldPersistTaps="handled"
         />

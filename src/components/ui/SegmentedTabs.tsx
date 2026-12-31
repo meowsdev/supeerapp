@@ -1,10 +1,23 @@
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText';
+import { Dropdown, type DropdownItem } from './Dropdown';
 import { useT } from '@/lib/i18n';
+import { colors } from '@/theme';
 
 export type SegmentItem<T extends string> = {
   id: T;
   label: string;
+  /**
+   * Picking this half opens a short list instead of only switching to it, and its label is whatever was
+   * picked there last (the Inbox's "All Partner" / "Digital Service"). Left out, the half is a plain tab.
+   */
+  menu?: {
+    items: DropdownItem[];
+    selectedKey?: string;
+    onSelect: (key: string) => void;
+  };
 };
 
 type Props<T extends string> = {
@@ -25,20 +38,53 @@ type Props<T extends string> = {
  */
 export function SegmentedTabs<T extends string>({ items, active, onSelect }: Props<T>) {
   return (
-    <View className="mx-3.5 h-[52px] flex-row items-center rounded-full bg-white p-1">
+    // 10px down each side: the same gutter the stacks below keep (`ROW_GUTTER`),
+    // so the track and the cards share one edge instead of stepping in and out.
+    <View className="mx-2.5 h-[52px] flex-row items-center rounded-full bg-white p-1">
       {items.map((item) => {
         const picked = item.id === active;
+        const half = `h-full flex-1 items-center justify-center rounded-full ${
+          picked ? 'border border-chip bg-white shadow-sm' : ''
+        }`;
+        /* A long name ("Home & Field Service") is cut, never allowed to push the chevron out of the half. */
+        const face = (
+          <View className="min-w-0 max-w-full flex-row items-center gap-1 px-3">
+            <Label label={item.label} picked={picked} />
+            {item.menu ? (
+              <HugeiconsIcon
+                icon={ArrowDown01Icon}
+                size={18}
+                color={picked ? colors.ink : colors.muted}
+                strokeWidth={2}
+              />
+            ) : null}
+          </View>
+        );
+
+        if (!item.menu) {
+          return (
+            <Pressable key={item.id} onPress={() => onSelect(item.id)} className={half}>
+              {face}
+            </Pressable>
+          );
+        }
 
         return (
-          <Pressable
-            key={item.id}
-            onPress={() => onSelect(item.id)}
-            className={`h-full flex-1 items-center justify-center rounded-full ${
-              picked ? 'border border-chip bg-white shadow-sm' : ''
-            }`}
-          >
-            <Label label={item.label} picked={picked} />
-          </Pressable>
+          <View key={item.id} className="h-full flex-1">
+            <Dropdown
+              fill
+              items={item.menu.items}
+              selectedKey={item.menu.selectedKey}
+              onSelect={(key) => {
+                // Choosing from the list is also choosing this half: on the Inbox, picking a kind of
+                // partner is how the directory is opened at all.
+                onSelect(item.id);
+                item.menu!.onSelect(key);
+              }}
+            >
+              <View className={half}>{face}</View>
+            </Dropdown>
+          </View>
         );
       })}
     </View>
@@ -48,7 +94,11 @@ export function SegmentedTabs<T extends string>({ items, active, onSelect }: Pro
 function Label({ label, picked }: { label: string; picked: boolean }) {
   const t = useT();
   return (
-    <AppText variant={picked ? 'bodyStrong' : 'body'} className={picked ? 'text-ink' : 'text-muted'}>
+    <AppText
+      variant={picked ? 'bodyStrong' : 'body'}
+      numberOfLines={1}
+      className={`shrink ${picked ? 'text-ink' : 'text-muted'}`}
+    >
       {t(label)}
     </AppText>
   );

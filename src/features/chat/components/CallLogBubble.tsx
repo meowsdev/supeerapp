@@ -10,7 +10,7 @@ import { AppText, Button } from '@/components/ui';
 import { formatTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
-import { describeCallLog, type CallLog } from '../call-log';
+import { describeCallLog, type CallLog } from '@/features/chat/call-log';
 
 /**
  * A call that has ended, on the timeline: what kind it was, how long it ran,

@@ -22,7 +22,7 @@ few read from `src/theme/colors.ts`, which mirrors the tokens.
 - Text is drawn by `<AppText variant="…">`, never a bare `<Text>` with a font size. The scale is the
   `type-*` utilities in `global.css`.
 - **Two faces, by how much there is to read** (owner, 2026-12-31). **Google Sans** for the short things —
-  `title`, `heading`, `action`, `bodyStrong`, `label`, `price`: a title, a tab, a chip, a button, a price.
+  `title`, `heading`, `action`, `bodyStrong`, `label`, `price`, `tab`: a title, a tab's word, a chip, a button, a price.
   **Roboto** for the long ones — `body` and `caption`: a paragraph, a description, a caption. Picking the
   variant picks the face; never name a family in a component.
   **Roboto carries no Bangla**, so `AppText` puts `font-long-bn` (Noto Sans Bengali) over those two steps
@@ -171,13 +171,104 @@ Two things cost the orders list a crash, so they are written down (2026-12-30):
   `client` / `partner`), not a summary. `toOrderSummary` in `features/orders/orders.types.ts` is the one place that
   turns one into what a card shows, and who the "other side" is depends on the role looking.
 
+## Every chat is the same chat (mandatory)
+
+`features/chat/` is what any chat is made of, and it belongs to no feature: the order's chat, the Inbox's thread
+with one partner and Support all read and write through it (owner, 2026-12-31). A feature never reaches into
+another feature's chat pieces, and a second copy of a bubble, a tick or a message box is never made.
+
+- **`chat.types.ts`**: `ChatMessage`, `MessageType`, `MessageSender`, `ChatSession`, `ChatReadPerson`.
+- **`chat.service.ts`**: reading and sending in one conversation — `messages`, `send`, `sendImage`, `sendVoice`,
+  `markRead`. Each carries an **optional `orderId`**: given, the message is in that order's tab; left out, it is
+  the conversation's own thread, which is all a direct thread with a partner ever has.
+- **`hooks/useConversation(conversationId, orderId?)`**: the messages oldest-first, the three ways to add to
+  them, and the socket (`joinConversation` / `newMessage`) that keeps them live. Every chat screen is built on
+  it; `useOrderChat` and `useDirectChat` only add what is their own.
+- **`components/`**: `ChatTimeline`, `MessageBubble`, `MessageTicks` (and `ReadTicks`, the glyph alone),
+  `DaySeparator`, `CallLogBubble`, `ChatComposer`, `ComposerBox`, `VoiceRecordBar`. Plus `call-log.ts`,
+  `read-state.ts` and `attach-failure.ts`.
+- **`ChatTimeline` knows nothing about orders.** What is not a message but belongs in the line — an order's
+  status moves — is handed to it already drawn, as `extras={[{ id, at, node }]}`; `OrderChatScreen` is what
+  turns `useStatusLog` into those nodes. A chat with no extras (a partner thread) carries no order code at all.
+
+## The Inbox is who you are talking to, and who you could
+
+`features/inbox/` is the Inbox tab (owner's screens, 2026-12-31): two halves over one list.
+
+- **My Inbox** is the person's own threads, one per partner — `GET /chat/conversations?direct=true`. Who a
+  thread is with depends on who is looking (`otherSide`): a client's are with partners, a partner's with clients.
+- **The right half is the partner directory and its filter at once**: tapping it opens a short list — All
+  Partner / Digital Service / Home & Field Service — and the half wears whichever was picked. All Partner and
+  Digital Service answer the same today; **Home & Field says "This feature is under development" and nothing
+  moves**, because those partners are not in the directory yet.
+- **Under it, the filters**: the chips are the digital **main services** (`/catalog/main-services`,
+  kind `DIGITAL`), and picking one pins its **sub-services** to the right of the row as the "All Services"
+  list — the very rows a partner sets as their skills (`ServiceAssignee`). The partners left after both come
+  from `GET /service/partners/discover`.
+- **Whoever can answer now is at the top.** The directory is ordered online first, then still taking work,
+  then the best rated, then the nearest (owner, 2026-12-31) — a client's own questions, in that order. Each
+  card wears a `<PresenceDot>`: green means their app is open with working data, grey means an answer waits.
+  A partner who switched their own find-me off is not in the list at all.
+- **The whole tab needs an account.** Signed out it says "Log in to see your inbox" and offers the way in,
+  exactly as Orders does — neither half is drawn and no request fires. The catalog is the one thing a guest
+  browses (owner, 2026-12-31; it replaced an earlier "let a guest filter" of the same day).
+- **Only a client gets the right half.** `can(role, 'inbox.findPartners')` — a Client only. A Partner or a
+  Specialist has My Inbox and nothing else: they answer whoever wrote to them and are given no way to go
+  looking for people to write to (owner, 2026-12-31). The backend refuses it too: `POST /chat/direct` from
+  anyone but a Client is a 403, because a hidden button is not a guard.
+- **Every staff member can read these threads** — on the web, from the same
+  `GET /chat/conversations?direct=true` (staff get every direct thread, not only their own). Nothing about
+  that is in this app: the office works on `master-web`.
+- **The partner directory answers with nothing private** — no number, no address. It used to return both to
+  anyone, signed in or not; that was taken out when the Inbox became its first caller (2026-12-31).
+
+## A partner markets their own profile
+
+`features/profile-marketing/` is the partner's shop window (owner, 2026-12-31), shown as one card on their
+own profile and on nobody else's -- a Client and a Specialist have no public page and the backend answers
+them nothing.
+
+- **The page itself is the website's**, `supeer.app/p/<username>`: open to anyone, no account, and it carries
+  nothing private (no number, no address, no money). The app never draws that page; it only ever hands out
+  a link to it.
+- **The link is `supeer.app/r/<code>`**, not the profile address, so a press can be counted before the page
+  is reached -- a link pasted into a WhatsApp group can be measured no other way. `GET /partner-page/me/link`
+  makes the code the first time it is asked for and then keeps it forever, so a link already shared never dies.
+- **Four numbers, four questions** (`GET /partner-page/me/stats?days=`): **clicked**, **opened it**,
+  **read it** (stayed past 15 seconds) and **people** (different visitors). Clicks minus opens is who gave up.
+  The preview fetchers of Facebook, WhatsApp and the rest, and a browser's prefetch, are counted as nobody.
+- **Sharing is the phone's own sheet** (`Share.share`), which already carries Copy, WhatsApp and Messenger.
+  No clipboard library was added for a button the sheet gives for free.
+- **None of it touches who gets an order.** A click can be bought; the dispatch ranking is not for sale.
+- Videos and the project showcase are the owner's phase 2 and are **not built**.
+
+## A thread with one partner is the order chat without the order
+
+`features/direct-chat/` is `app/chat/[id].tsx`: the header (back, their photo and name, the call), the
+timeline and the message box — the same pieces, with no `OrderCard`, no `+` actions and no status, because
+there is no order in it. `useDirectChat(conversationId)` is `useConversation` plus who the other side is and
+marking the thread read on arrival.
+
+- **The thread exists from the moment it is opened**: `POST /chat/direct { partnerId, serviceId? }`, before a
+  word is said. On the backend it is a `ChatSession` like any other, told apart by `directPartnerId` holding
+  that partner's user id; `''` is the client's own chat for a main service, the one orders are tabs inside, and
+  the two never mix (`chat/category-chat.ts`).
+- **The call is `scope: 'CHAT'`**, 1-to-1 like Support's. There is no "Join now" bar: a direct call is full
+  with two, so there is nothing to join.
+- **One call button, and it is the header's** (owner, 2026-12-31). `ChatComposer` turns into a call button
+  when nothing is typed, which put a second one under the first in a chat whose header already carries it:
+  the direct chat passes it no `onCall`, so its right-hand button is always **send**. The order chat and
+  Support keep theirs — neither header has one.
+- **Their name and photo open who they are**: `<PublicProfileSheet>`, the same sheet the order chat opens.
+  A profile this viewer may not read says so in a line; it is never a skeleton that never finishes.
+
 ## An order is a chat, and the chat is the screen
 
 `features/order-chat/` is the order's own screen (`app/order/[id].tsx`), built the way master-web builds it:
 
-- **One hook, `useOrderChat(orderId)`**: the order (`GET /orders/:id`), the conversation it is talked over in, that
-  order's messages oldest-first, and the socket (`joinConversation` / `newMessage`) that keeps them live while the
-  screen is open.
+- **One hook, `useOrderChat(orderId)`**: the order (`GET /orders/:id`) and the conversation it is talked over in.
+  The messages themselves are every chat's job — it hands the conversation and the order id to
+  `useConversation`, above.
 - **Two doors to the same conversation**, as on the web: a **client** gets or starts their own per-category one with
   `POST /chat/conversations { serviceId }`; a **partner, specialist or staff** opens the order's with
   `GET /chat/orders/:id/conversation`. Getting this wrong is why a client's chat read "no chat yet".
@@ -186,8 +277,8 @@ Two things cost the orders list a crash, so they are written down (2026-12-30):
 - **The timeline**: the dark `OrderCard` (what was ordered, where, when, what is owed, how long they waited), then the
   messages with `DaySeparator` pills (আজ / গতকাল / the date). A `SYSTEM` message whose text parses as a call log
   (`call-log.ts`, ported from the web word for word) is a `CallLogBubble`, not text.
-- **`ChatComposer`** is the one message box of every chat — the order's and Support's — and it holds what the
-  web's `OrderChatComposer` holds: the `+` (the order's own actions), attach, the words, the microphone, and on the
+- **`ChatComposer`** is the one message box of every chat — the order's, the Inbox's thread and Support's — and
+  it holds what the web's `OrderChatComposer` holds: the `+` (the order's own actions), attach, the words, the microphone, and on the
   right call (nothing typed) or send.
 
 ## A message can be words, a photo or a voice (mandatory)
@@ -277,8 +368,12 @@ Specialist only.
 - **Live**: the backend's `supportNotification` on the `/chat` socket. `useSupportAlerts()` (mounted once in
   `useAppBootstrap`) refreshes the thread and raises the phone's own notification — unless that thread is the
   screen in front of the person (`support-open.ts`), as the web keeps the same flag.
-- **The way in** is the row in the profile (`SupportEntryButton`), with the unread count, where the web keeps the
-  rail's Support icon.
+- **The way in is the pinned row above the services** (`SupportChatRow`, owner 2026-12-31), where master-web
+  pins it at the top of that same list (`ServiceList`): the picture, head and sub-head Support calls itself,
+  what was said last, when, and the unread count. It sits **outside the search and the chips**, so it is on
+  top whatever is being filtered, and a **guest sees it too** — what Support calls itself comes from the
+  company profile, which is open to everyone, and the login is asked for at the message they try to write.
+  The profile keeps its row as well (`SupportEntryButton`), where the web keeps the rail's Support icon.
 
 ## Every popup is one toaster
 
@@ -354,6 +449,14 @@ never the file's. **Wallet has no drawing yet** and keeps the library's icon unt
   Services, Orders, Inbox and Wallet do this today. The handler is a plain one on purpose: `FlashList` is not
   an animated component, so a worklet scroll handler would quietly do nothing on it.
 
+**The word under a tab mark is `variant="tab"`** (owner's Figma, 2026-12-31): Google Sans Bold 14, an 18px line
+box, no letter spacing. Both states wear it and only the colour changes (ink when open, muted at rest) — a weight
+that changes with the state would change the face as well, which is the bug the chips had.
+
+**The screen fades into the canvas under the bar** (owner, 2026-12-31): a soft scrim sits behind it,
+`gradients.canvasFade` going from nothing to the canvas over the bar's height plus 28px, so a row scrolling under
+the bar goes quiet instead of being cut in half by it. It takes no touches and it fades out with the bar.
+
 **The picked tab's pill is concentric with the bar** (owner, 2026-12-31): 8px of air on all four sides, so the
 inner curve runs parallel to the outer one instead of thick on one side and thin on another. The numbers hold
 each other up — bar 68px tall, corner 34; border 1 + padding 8 = 9; the pill is a stadium 50px tall, so its own
@@ -369,13 +472,15 @@ When animation is wanted somewhere new, the owner says where; it is added there 
 
 ## The header is the same on every tab (mandatory)
 
-`<BrandHeader>` is **three things and only three** — the menu mark, the search pill, and the one action on the
-right (Join Now for a guest, their photo once they are in). Services, Orders and Inbox all wear it unchanged;
-only the search placeholder differs (owner, 2026-12-31).
+`<BrandHeader>` is the menu mark, the search pill, and the one action on the right (Join Now for a guest,
+their photo once they are in). Services, Orders and Inbox all wear it; only the search placeholder differs
+(owner, 2026-12-31).
 
-Nothing else goes in this band. The orders list used to carry a bell beside the photo as well; it is gone,
-because the Inbox is a tab and counts its own unread. A screen that wants another way in puts it in its own
-body, not in the header.
+**Signed in, there is a fourth thing: the bell**, between the search and their photo, on **every** tab
+(owner, 2026-12-31). The news was the Inbox tab until that tab became the chats, so the bell is where people
+reach it now — with its unread count, opening `app/notifications.tsx`. A guest has no news waiting, so they
+see Join Now there and no bell. Nothing else goes in this band: a screen that wants another way in puts it
+in its own body.
 
 ## The + stands clear of the tab bar
 
@@ -386,6 +491,37 @@ so the gap is the same on every phone.
 It used to be handed `TAB_BAR_SPACE`, which is a *list's* bottom padding, not where the bar is; on a phone with a
 tall gesture bar that left the + touching the bar. Anything else that has to stand clear of the bar measures from
 `useTabBarTop()` too, never from `TAB_BAR_SPACE`.
+
+## A list of rows is one block with rounded ends
+
+The shape the owner drew (frames, 2026-12-31). It is **one shape for every list of cards** — the services,
+the Inbox's own threads and the partner directory all wear it, from `components/ui/stacked-rows.ts`
+(`ROW_GUTTER`, `ROW_GAP`, `stackedCorners`, `placeInStack`). Never write the numbers again:
+
+- The stack keeps **10px** of canvas down each side, and the rows sit **2px** apart — close enough to read
+  as one block, far enough that each row is its own card.
+- A row is **92px** tall, white, with **10px** of air down both sides and **14px** between the picture and
+  the words. Nothing in it wraps: every line is `numberOfLines={1}`, so a long name never changes the height.
+- **Only the two ends of the stack are round**: the first row rounds its top corners at 16px, the last its
+  bottom, and every corner facing another row is 4px. `ServiceRow`'s `place` prop says which, and the list
+  decides it (`placeInStack`), never the row.
+- The waiting skeleton is the same stack at the same sizes, so nothing shifts when the rows land.
+- **A band directly above a stack keeps 12px of canvas under it** (`pb-3`). On the Inbox the tab track sits
+  straight on the list with no chips in between, and the two read as one block without it (`InboxTabs`,
+  owner 2026-12-31).
+- **The `SegmentedTabs` track keeps the same 10px gutter as the stack** (`mx-2.5`), so the track and the
+  cards under it share one edge instead of stepping in and out.
+- **Prefer a class on Tailwind's own scale** (`pb-3`, `mx-2.5`) to a new arbitrary one (`pb-[12px]`) when
+  the value is on the scale anyway: NativeWind builds its stylesheet from what it finds in the source, and
+  a brand-new arbitrary utility can need Metro restarted before it draws at all — a change that silently
+  does nothing on the phone.
+
+## One notification mark
+
+The bell is **solid** — the dome with its small clapper, `Notification01Icon` filled — and it is drawn from
+one place, `<NotificationBell>` (`components/ui/NotificationBell.tsx`, owner's screen 2026-12-31). Never the
+outline, and never `Notification03Icon` (the bell with the oval base) that the header used to carry.
+Anywhere that means "news" uses that component, so the mark is the same wherever it appears.
 
 ## The tab bar
 
@@ -447,19 +583,21 @@ English is what you write in the code: the English sentence **is** the key. `con
 The Bangla line goes in `src/lib/i18n/messages/bn.json`, keyed by that same sentence. Bangla is everyday mixed
 Bangla, the way people speak. Numbers, prices and dates use `en-GB` in both languages (`src/lib/format.ts`).
 
-## The bell is the Inbox tab
+## The bell sits on the Inbox's header
 
 `features/notifications/` is the person's own news, the same endpoints the web's bell uses — nothing was added to
 the backend for it:
 
 - **`GET /notifications`** a page at a time (`before` = the createdAt of the last one shown), with `unreadCount`
   beside the items; `unread-count`, `:id/read`, `read-all` and `order/:orderId/read` are the rest.
-- **One hook per job** (`hooks/useNotifications.ts`): `useNotificationUnread()` for the count on the tab,
+- **One hook per job** (`hooks/useNotifications.ts`): `useNotificationUnread()` for the count on the bell,
   `useNotificationFeed()` for the list and its two read buttons, `useReadOrderNotifications()` for the order screen.
-- **The count lives in one place: the Inbox tab's corner** (`tabs.ts` marks which tab carries it, drawn by
-  `<UnreadBadge>`). The header carried a second bell until the owner took it out (2026-12-31): the header is the
-  same three things on every tab. Opening an order reads every notification about it (`useOrderChat`), so the
-  count never includes news the person is looking at.
+- **The two counts are different things** (owner, 2026-12-31). The **bell** on the Inbox's header counts the
+  news; the **Inbox tab's own corner** counts messages nobody has read (`tabs.ts` marks it `badge: 'messages'`,
+  summed from the person's threads). Opening an order reads every notification about it (`useOrderChat`), and
+  opening a thread reads that thread, so neither count ever includes what is on the screen.
+- **The list is a pushed screen, not a tab**: `app/notifications.tsx`, with a back arrow and no
+  `CollapsingChrome` — the band that rolls away belongs to a tab.
 - **Live, while the app is open**: `useNotificationAlerts()` listens for the backend's `notification` socket event,
   refreshes the count and the list, and shows it as **the phone's own notification** (`trigger: null`) rather than a
   popup of our own — so the banner, the sound and the tap that opens the order are the same whether the app was

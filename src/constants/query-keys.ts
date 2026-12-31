@@ -52,10 +52,24 @@ export const queryKeys = {
     thread: (id: string) => ['chat', 'thread', id] as const,
     /** The conversation an order is talked over in, and that order's messages. */
     conversation: (orderId: string) => ['chat', 'conversation', orderId] as const,
-    messages: (conversationId: string, orderId: string) =>
-      ['chat', 'messages', conversationId, orderId] as const,
+    /** One tab of a conversation: an order's, or the conversation's own thread when there is no order. */
+    messages: (conversationId: string, orderId?: string) =>
+      ['chat', 'messages', conversationId, orderId ?? null] as const,
     /** Who is in an order's chat and how far each has read it. */
     readState: (orderId: string) => ['chat', 'read-state', orderId] as const,
+  },
+
+  inbox: {
+    all: ['inbox'] as const,
+    /** My own threads, one per partner I am talking to. */
+    threads: ['inbox', 'threads'] as const,
+    /** One of those threads, by the partner it is with. */
+    thread: (partnerId: string) => ['inbox', 'thread', partnerId] as const,
+    /** The partner directory, narrowed by what is picked in the filters. */
+    partners: (filters: { kind?: string; categoryId?: string; serviceId?: string; search?: string }) =>
+      ['inbox', 'partners', filters] as const,
+    /** The sub-services of one category: the "All Services" list. */
+    services: (categoryId: string) => ['inbox', 'services', categoryId] as const,
   },
 
   support: {
@@ -99,6 +113,8 @@ export const queryKeys = {
   profile: {
     all: ['profile'] as const,
     activity: ['profile', 'activity'] as const,
+    /** The partner's share link and what it brought in, over that many days. */
+    marketing: (days: number) => ['profile', 'marketing', days] as const,
     /** The services a worker offers, and the upazilas they travel to. */
     skills: ['profile', 'skills'] as const,
     areas: ['profile', 'areas'] as const,
