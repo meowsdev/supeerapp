@@ -9,7 +9,7 @@ type Props = {
   scroll?: boolean;
   padded?: boolean;
   edges?: readonly Edge[];
-  /** The screen's own background, when it is not the app's canvas. */
+  /** The screen's own background, when it is not the app's canvas (`bg-canvas`). */
   background?: string;
   className?: string;
 };
@@ -28,7 +28,7 @@ export function Screen({
   scroll = false,
   padded = true,
   edges = ['top', 'bottom'],
-  background = 'bg-surface',
+  background = 'bg-canvas',
   className = '',
 }: Props) {
   const keyboard = useKeyboardInset();

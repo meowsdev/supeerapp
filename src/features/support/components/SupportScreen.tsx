@@ -64,7 +64,7 @@ export function SupportScreen() {
 
   if (!signedIn) {
     return (
-      <Screen padded={false} edges={['top']} background="bg-field">
+      <Screen padded={false} edges={['top']}>
         <SupportHeader identity={identity} />
         <EmptyState
           title="Log in to message us"
@@ -77,7 +77,7 @@ export function SupportScreen() {
   }
 
   return (
-    <Screen padded={false} edges={['top', 'bottom']} background="bg-field">
+    <Screen padded={false} edges={['top', 'bottom']}>
       <SupportHeader identity={identity} />
 
       <Refreshable

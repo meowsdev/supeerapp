@@ -51,3 +51,17 @@ export type MySkill = {
 
 /** One upazila this partner travels to (`GET /partners/me/service-areas`). */
 export type MyServiceArea = { districtId: number; upazilaId: number };
+
+/**
+ * One sub-service of the whole catalog (`GET /service/all`), which the skills
+ * editor ticks. `categoryId` is the **main service** it sits under: the skill
+ * a worker picks is that main service, and ticking it saves every sub-service
+ * inside it, because an order is matched on sub-services (master-web's
+ * `PartnerSkillsSection` does exactly this).
+ */
+export type CatalogSubService = {
+  id: string;
+  categoryId: string;
+  name: string;
+  isActive?: boolean;
+};

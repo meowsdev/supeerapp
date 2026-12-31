@@ -66,7 +66,7 @@ export function NotificationsScreen() {
 
   if (!signedIn) {
     return (
-      <Screen padded={false} edges={['top']} background="bg-field">
+      <Screen padded={false} edges={['top']}>
         <BrandHeader search={search} onSearch={setSearch} placeholder="Search notifications..." />
         <EmptyState
           title="Log in to see your notifications"
@@ -79,7 +79,7 @@ export function NotificationsScreen() {
   }
 
   return (
-    <Screen padded={false} edges={['top']} background="bg-field">
+    <Screen padded={false} edges={['top']}>
       <BrandHeader search={search} onSearch={setSearch} placeholder="Search notifications..." />
 
       <ChipRow

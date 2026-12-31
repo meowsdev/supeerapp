@@ -31,7 +31,7 @@ export function BecomePartnerScreen() {
   const status = mine?.kyc?.status;
 
   return (
-    <Screen padded={false} background="bg-field">
+    <Screen padded={false}>
       <Header title="Become a Partner" showBack />
 
       <Refreshable onRefresh={async () => undefined} contentContainerClassName="gap-3 px-4 pb-10 pt-2">

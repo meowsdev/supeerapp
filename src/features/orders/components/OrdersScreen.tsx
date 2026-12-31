@@ -67,7 +67,7 @@ export function OrdersScreen() {
   // Browsing needs no account; a list of *your* orders does.
   if (!signedIn) {
     return (
-      <Screen padded={false} edges={['top']} background="bg-field">
+      <Screen padded={false} edges={['top']}>
         <BrandHeader search={search} onSearch={setSearch} bell placeholder="Search orders..." />
         <EmptyState
           title="Log in to see your orders"
@@ -80,7 +80,7 @@ export function OrdersScreen() {
   }
 
   return (
-    <Screen padded={false} edges={['top']} background="bg-field">
+    <Screen padded={false} edges={['top']}>
       <BrandHeader search={search} onSearch={setSearch} bell placeholder="Search orders..." />
 
       <View className="pb-1 pt-2">

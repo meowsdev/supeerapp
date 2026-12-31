@@ -80,6 +80,8 @@ export const queryKeys = {
     all: ['company'] as const,
     /** Who the company is: the name, the mark, the hotline and the links. */
     profile: ['company', 'profile'] as const,
+    /** The store reviews an admin copied onto the company profile. */
+    reviews: ['company', 'reviews'] as const,
   },
 
   sitePages: {
@@ -100,6 +102,8 @@ export const queryKeys = {
     /** The services a worker offers, and the upazilas they travel to. */
     skills: ['profile', 'skills'] as const,
     areas: ['profile', 'areas'] as const,
+    /** Every sub-service of the catalog, which the skills editor ticks. */
+    catalogSubServices: ['profile', 'catalog-sub-services'] as const,
     username: (value: string) => ['profile', 'username', value] as const,
   },
 

@@ -20,7 +20,7 @@ export function CompleteProfileScreen() {
   const form = useProfileForm(() => router.replace('/(tabs)'));
 
   return (
-    <Screen padded={false} background="bg-field">
+    <Screen padded={false}>
       <Header title="Complete profile" showBack />
 
       <Refreshable

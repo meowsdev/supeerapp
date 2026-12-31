@@ -20,7 +20,7 @@ import { ActivityCard } from './ActivityCard';
 import { OfferingsCard } from './worker/OfferingsCard';
 import { WalletCard } from './worker/WalletCard';
 import { LanguageToggle } from './LanguageToggle';
-import { PhotoActionButton } from './PhotoActionButton';
+import { PanelIconButton } from './PanelIconButton';
 import { ProfileForm } from './ProfileForm';
 
 /**
@@ -60,7 +60,7 @@ export function ProfileScreen() {
 
   if (!user) {
     return (
-      <Screen padded={false} background="bg-field">
+      <Screen padded={false}>
         <Header title="Profile" showBack />
         <EmptyState
           icon={UserIcon}
@@ -74,7 +74,7 @@ export function ProfileScreen() {
   }
 
   return (
-    <Screen padded={false} background="bg-field">
+    <Screen padded={false}>
       <Header title={editing ? 'Edit profile' : 'Profile'} showBack />
 
       <Refreshable
@@ -88,7 +88,7 @@ export function ProfileScreen() {
           form={form}
           readOnly={!editing}
           photoAction={
-            <PhotoActionButton
+            <PanelIconButton
               icon={editing ? Cancel01Icon : PencilEdit02Icon}
               label={t(editing ? 'Cancel' : 'Edit profile')}
               onPress={() => (editing ? stopEditing() : setEditing(true))}

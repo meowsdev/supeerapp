@@ -11,6 +11,8 @@ type Props = {
   children: React.ReactNode;
   /** 'warm' is the pink mark the sign-up forms wear; everything else is the brand tint. */
   tone?: 'brand' | 'warm';
+  /** Sits at the end of the heading row: the one button that section owns. */
+  action?: React.ReactNode;
   className?: string;
 };
 
@@ -19,7 +21,7 @@ type Props = {
  * whatever the section shows. Every section on a detail page is one of these,
  * so the page reads as a stack of parts and never as one long wall.
  */
-export function SectionCard({ title, icon, children, tone = 'brand', className = '' }: Props) {
+export function SectionCard({ title, icon, children, tone = 'brand', action, className = '' }: Props) {
   const t = useT();
 
   return (
@@ -38,7 +40,10 @@ export function SectionCard({ title, icon, children, tone = 'brand', className =
             strokeWidth={2}
           />
         </View>
-        <AppText variant="heading">{t(title)}</AppText>
+        <AppText variant="heading" className="flex-1">
+          {t(title)}
+        </AppText>
+        {action}
       </View>
       {children}
     </View>

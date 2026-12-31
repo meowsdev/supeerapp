@@ -26,6 +26,8 @@ export const colors = {
   /** Payment brand marks only (master-web's exception), never as decoration. */
   bkash: '#E2136E',
   nagad: '#F6921E',
+  /** The app's background: every screen's canvas. */
+  canvas: '#EEF0F9',
   surface: '#F7F5F3',
   field: '#EEF0F9',
   panel: '#FFFFFF',

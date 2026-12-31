@@ -3,11 +3,13 @@ import { Pressable } from 'react-native';
 import { colors } from '@/theme';
 
 /**
- * The one round button a profile panel pins to the photo: the pencil that
- * starts the edit, and the ✕ that leaves it. Both are the same button, so
- * they sit in exactly the same spot and never jump.
+ * The one round icon button of every profile panel: the pencil that starts an
+ * edit and the ✕ that leaves it on the photo, and the pencil that opens a
+ * worker's services or areas at the end of their section's heading. One
+ * button everywhere, so they are the same size and never jump
+ * (master-web's `PanelIconButton`).
  */
-export function PhotoActionButton({
+export function PanelIconButton({
   icon,
   onPress,
   label,

@@ -42,7 +42,7 @@ export function SitePageScreen({ pageKey }: { pageKey: SitePageKey }) {
   const { data: page, isLoading, refetch } = useSitePage(pageKey);
 
   return (
-    <Screen padded={false} background="bg-field">
+    <Screen padded={false}>
       <Header title={page?.title || SITE_PAGE_LABEL[pageKey]} showBack />
 
       <Refreshable

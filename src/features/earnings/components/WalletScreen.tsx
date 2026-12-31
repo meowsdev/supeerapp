@@ -32,7 +32,7 @@ export function WalletScreen() {
 
   if (role !== 'PARTNER') {
     return (
-      <Screen padded={false} background="bg-field">
+      <Screen padded={false}>
         <Header title="Wallet" />
         <EmptyState
           icon={WalletNotFound01Icon}
@@ -52,7 +52,7 @@ export function WalletScreen() {
   const hasPending = withdrawals.some((item) => item.status === 'PENDING');
 
   return (
-    <Screen padded={false} background="bg-field">
+    <Screen padded={false}>
       <Header title="Wallet" />
 
       <Refreshable

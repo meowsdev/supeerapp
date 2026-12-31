@@ -55,7 +55,7 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
 
   if (!signedIn) {
     return (
-      <Screen padded={false} edges={['top']} background="bg-field">
+      <Screen padded={false} edges={['top']}>
         <EmptyState
           title="Log in to see this order"
           actionLabel="Log in"
@@ -67,7 +67,7 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
 
   if (isLoading || !order) {
     return (
-      <Screen padded={false} edges={['top']} background="bg-field">
+      <Screen padded={false} edges={['top']}>
         {isError ? (
           <EmptyState title="Could not load this order" actionLabel="Try again" onAction={reload} />
         ) : (
@@ -82,7 +82,7 @@ export function OrderChatScreen({ orderId }: { orderId: string }) {
     (role === 'CLIENT' ? order.partner?.user?.id : order.client?.user?.id) ?? null;
 
   return (
-    <Screen padded={false} edges={['top', 'bottom']} background="bg-field">
+    <Screen padded={false} edges={['top', 'bottom']}>
       <OrderChatHeader
         order={toOrderSummary(order, role)}
         onOpenDetails={() => setDetailsOpen(true)}

@@ -34,13 +34,19 @@
   --color-line: #e5e5e5;
   --color-chip: #cecece;
 
-  /* Rail, chat space and canvas */
+  /*
+   * The app's background: every screen's canvas, behind the white cards
+   * and panels (owner, 2026-12-31). `Screen` wears it by default, so a
+   * screen never names its own background.
+   */
+  --color-canvas: #eef0f9;
+  /* Soft fills inside a white card: a tile, a row, a quiet chip */
   --color-surface: #f7f5f3;
   /*
-   * A field that is filled, focused or locked, and the surface of the
-   * sign-in / profile screens built on them (owner's mockups, 2026-12-30).
+   * A field that is filled, focused or locked (owner's mockups, 2026-12-30).
    * The one colour here that master-web has no token for: it says "this box
-   * holds something", which the web answers with a border instead.
+   * holds something", which the web answers with a border instead. It is the
+   * same value as the canvas, so a filled field reads as part of the page.
    */
   --color-field: #eef0f9;
   /* Header and panels */
@@ -73,63 +79,99 @@
   --color-offline: #b4bac2;
 
   /*
-   * Noto Sans Bengali, one font for Bangla and English. React Native picks a
-   * weight by family name, not by font-weight, so each weight is its own token.
+   * Two faces, by how much there is to read (owner, 2026-12-31): Google Sans
+   * for the short things (a title, a chip, a button, a price, a label) and
+   * Roboto for the long ones (a paragraph, a description, a caption).
+   * React Native picks a weight by family name, not by font-weight, so each
+   * weight is its own token.
    */
-  --font-brand: 'NotoSansBengali_400Regular';
-  --font-brand-md: 'NotoSansBengali_500Medium';
-  --font-brand-sb: 'NotoSansBengali_600SemiBold';
-  --font-brand-b: 'NotoSansBengali_700Bold';
+  --font-short: 'GoogleSans_400Regular';
+  --font-short-md: 'GoogleSans_500Medium';
+  --font-short-sb: 'GoogleSans_600SemiBold';
+  --font-short-b: 'GoogleSans_700Bold';
+
+  --font-long: 'Roboto_400Regular';
+  --font-long-md: 'Roboto_500Medium';
+  --font-long-sb: 'Roboto_600SemiBold';
+  --font-long-b: 'Roboto_700Bold';
+
 }
 
 /* The type scale. A heading never looks like body text: pick one of these. */
 @utility type-title {
-  font-family: 'NotoSansBengali_700Bold';
+  font-family: 'GoogleSans_700Bold';
   font-size: 22px;
   line-height: 30px;
   color: var(--color-ink);
 }
 
 @utility type-heading {
-  font-family: 'NotoSansBengali_600SemiBold';
+  font-family: 'GoogleSans_600SemiBold';
   font-size: 17px;
   line-height: 24px;
   color: var(--color-ink);
 }
 
 @utility type-body {
-  font-family: 'NotoSansBengali_400Regular';
+  font-family: 'Roboto_400Regular';
   font-size: 15px;
   line-height: 22px;
   color: var(--color-ink);
 }
 
 @utility type-body-strong {
-  font-family: 'NotoSansBengali_500Medium';
+  font-family: 'GoogleSans_500Medium';
   font-size: 15px;
   line-height: 22px;
   color: var(--color-ink);
 }
 
 @utility type-label {
-  font-family: 'NotoSansBengali_500Medium';
+  font-family: 'GoogleSans_500Medium';
   font-size: 13px;
   line-height: 18px;
   color: var(--color-muted);
 }
 
 @utility type-caption {
-  font-family: 'NotoSansBengali_400Regular';
+  font-family: 'Roboto_400Regular';
   font-size: 12px;
   line-height: 16px;
   color: var(--color-muted);
 }
 
+/*
+ * The Join Now button's words: the owner's mockup measures them at 20px in a
+ * 27px line box. The line box is not the font size here — Noto Sans Bengali
+ * is a tall face, and a line box its own size clips the tops and tails.
+ */
+@utility type-action {
+  font-family: 'GoogleSans_600SemiBold';
+  font-size: 20px;
+  /* 1px over the mockup's 27px line box: Noto Sans Bengali is a tall face and
+     a line box its own measured height crops the tops and tails on Android.
+     The button holds its own 43px, so the extra pixel moves nothing. */
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  color: var(--color-ink);
+}
+
 @utility type-price {
-  font-family: 'NotoSansBengali_600SemiBold';
+  font-family: 'GoogleSans_600SemiBold';
   font-size: 16px;
   line-height: 22px;
   color: var(--color-primary);
+}
+
+/*
+ * The reading steps in Bangla. Roboto has no Bangla glyphs, so `AppText` puts
+ * this over `type-body` / `type-caption` while the app is in Bangla — it is
+ * defined after them on purpose, so its family is the one that lands.
+ * It changes the face and nothing else: the size, the line and the colour
+ * stay the step's own.
+ */
+@utility font-long-bn {
+  font-family: 'NotoSansBengali_400Regular';
 }
 
 /* Every border in the app is 1px, gradient ones too. */

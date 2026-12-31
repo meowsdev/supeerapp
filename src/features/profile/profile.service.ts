@@ -2,6 +2,7 @@ import { api } from '@/lib/api';
 import { type PickedImage, uploadImage } from '@/lib/image-upload';
 import type { AppUser, SavedAddress } from '@/types/user.types';
 import type {
+  CatalogSubService,
   CompleteProfileRequest,
   MyActivity,
   MyServiceArea,
@@ -33,6 +34,24 @@ export const profileService = {
   /** The upazilas a partner travels to. A specialist has none: the call 404s. */
   async myAreas(): Promise<MyServiceArea[]> {
     const { data } = await api.get<MyServiceArea[]>('/partners/me/service-areas');
+    return data;
+  },
+
+  /** Every sub-service in the catalog, which the skills editor ticks. Public. */
+  async catalogSubServices(): Promise<CatalogSubService[]> {
+    const { data } = await api.get<CatalogSubService[]>('/service/all');
+    return data;
+  },
+
+  /** Replaces the whole set of services this worker takes orders for. */
+  async saveSkills(serviceIds: string[]): Promise<MySkill[]> {
+    const { data } = await api.post<MySkill[]>('/service-assignee/sync-my-skills', { serviceIds });
+    return data;
+  },
+
+  /** Replaces the whole set of upazilas; the backend checks every pair. */
+  async saveAreas(areas: MyServiceArea[]): Promise<MyServiceArea[]> {
+    const { data } = await api.put<MyServiceArea[]>('/partners/me/service-areas', { areas });
     return data;
   },
 

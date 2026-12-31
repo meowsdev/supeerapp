@@ -16,8 +16,19 @@ few read from `src/theme/colors.ts`, which mirrors the tokens.
   A colour, a font or a type step is added there and nowhere else.
 - Colours are the brand tokens only: `bg-primary`, `text-ink`, `text-muted`, `border-line`, `bg-surface`,
   `bg-brand-pink` … Never a raw hex in a component.
+- **The whole app's background is `#EEF0F9`** (`bg-canvas`, owner 2026-12-31). `Screen` wears it by default, so a
+  screen never names its own background; pass `background` only where a screen is deliberately something else.
+  `bg-surface` (`#F7F5F3`) is not the page — it is the soft fill of a tile, a row or a quiet chip inside a white card.
 - Text is drawn by `<AppText variant="…">`, never a bare `<Text>` with a font size. The scale is the
   `type-*` utilities in `global.css`.
+- **Two faces, by how much there is to read** (owner, 2026-12-31). **Google Sans** for the short things —
+  `title`, `heading`, `action`, `bodyStrong`, `label`, `price`: a title, a tab, a chip, a button, a price.
+  **Roboto** for the long ones — `body` and `caption`: a paragraph, a description, a caption. Picking the
+  variant picks the face; never name a family in a component.
+  **Roboto carries no Bangla**, so `AppText` puts `font-long-bn` (Noto Sans Bengali) over those two steps
+  while the app is in Bangla. Google Sans has both scripts, so every other step is the same in both
+  languages. A new reading-sized step goes in `READING_VARIANTS` too, or its Bangla will be left to
+  whatever face the phone substitutes.
 - Every border is 1px (`hairline`, or `border`), gradient ones too. Never 2px.
 - Gradients run corner to corner, yellow top-left → blue bottom-right. `<Button>` and `<GradientBorder>` already
   do it; do not hand-roll one.
@@ -299,6 +310,12 @@ What moves today:
 
 - **Moving between tabs**: the new tab's body fades in (`<TabScreen>`, `components/layout/TabScreen.tsx`)
   and the chosen tab's pill fades in behind it.
+- **Join Now steps aside for the search** (`components/layout/BrandHeader.tsx`, owner 2026-12-31): focusing the
+  search pill slides the button out to the right and grows the pill into its place (`FadeOutRight` +
+  `LinearTransition`); letting the field go brings it back. It never animates on first draw.
+- **The left drawer slides in** (`<SideDrawer>`, `components/ui/SideDrawer.tsx`, owner 2026-12-31): the menu mark
+  on the header opens the company's profile from the left edge, as master-web's sidebar does. The panel slides,
+  the dim fades with it, and the modal stays mounted until the slide back out has finished.
 
 The tab bar itself is **solid white** (owner, 2026-12-30). It was frosted glass; a list scrolling under it showed
 through and its own labels could not be read. It does not move, and nothing shows through it.

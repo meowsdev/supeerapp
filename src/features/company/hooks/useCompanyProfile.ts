@@ -10,3 +10,13 @@ export function useCompanyProfile() {
     staleTime: 10 * 60_000,
   });
 }
+
+/** The store reviews an admin copied in, under the showcase sections. */
+export function useCompanyReviews() {
+  return useQuery({
+    queryKey: queryKeys.company.reviews,
+    queryFn: companyService.reviews,
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
+}
