@@ -7,6 +7,7 @@ const VARIANTS = {
   body: 'type-body',
   bodyStrong: 'type-body-strong',
   action: 'type-action',
+  tab: 'type-tab',
   label: 'type-label',
   caption: 'type-caption',
   price: 'type-price',

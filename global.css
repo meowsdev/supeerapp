@@ -126,6 +126,20 @@
   color: var(--color-ink);
 }
 
+/*
+ * The word under a tab mark (owner's Figma, 2026-12-31): Google Sans Bold 14,
+ * no letter spacing, centred. The drawing measures the box at 18px, so that is
+ * the line box rather than the font's own 14 — a line box its own size crops
+ * the tops and tails of a tall face on Android, and Bangla is taller still.
+ */
+@utility type-tab {
+  font-family: 'GoogleSans_700Bold';
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+
 @utility type-label {
   font-family: 'GoogleSans_500Medium';
   font-size: 13px;

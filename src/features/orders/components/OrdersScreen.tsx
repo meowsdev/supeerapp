@@ -139,7 +139,7 @@ export function OrdersScreen() {
       )}
 
       {canBook ? (
-        <Fab bottom={TAB_BAR_SPACE} onPress={() => router.push('/order/for-client')} />
+        <Fab onPress={() => router.push('/order/for-client')} />
       ) : null}
     </Screen>
   );

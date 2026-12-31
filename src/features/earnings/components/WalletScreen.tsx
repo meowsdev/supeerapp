@@ -2,7 +2,7 @@ import { WalletNotFound01Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CollapsingChrome, Header, Refreshable, Screen, useChromeScroll } from '@/components/layout';
-import { TAB_BAR_SPACE } from '@/components/layout/AppTabBar';
+import { TAB_BAR_SPACE } from '@/components/layout/tab-bar-metrics';
 import { EmptyState, LoadingState, Skeleton } from '@/components/ui';
 import { queryKeys } from '@/constants/query-keys';
 import { useT } from '@/lib/i18n';

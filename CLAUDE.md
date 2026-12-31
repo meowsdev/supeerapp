@@ -40,6 +40,9 @@ few read from `src/theme/colors.ts`, which mirrors the tokens.
   surface; the lift says which half is chosen instead. 
   **And `Chip`** (owner’s screen, 2026-12-31): the picked filter chip is a solid ink pill with white words,
   one look in every row — the tint and the `solid` prop that chose between them are gone.
+  **And the tab bar** (owner's screen, 2026-12-31): the chosen tab's pill is flat `bg-canvas` (#EEF0F9),
+  the app's own background lifted onto the white bar. A brand tint beside four grey marks read as
+  decoration, not as "you are here".
 - **Warm (pink → red) belongs to Tap to Schedule alone**: the button that opens the picker (`variant="outlineWarm"`),
   the bar, the picked day, the picked window, Confirm. Everywhere else the chosen thing is the cool tint.
 - A **price** is `text-primary`, never an accent. An **error** is `text-danger` / `border-danger`, never `brand-red`.
@@ -351,6 +354,13 @@ never the file's. **Wallet has no drawing yet** and keeps the library's icon unt
   Services, Orders, Inbox and Wallet do this today. The handler is a plain one on purpose: `FlashList` is not
   an animated component, so a worklet scroll handler would quietly do nothing on it.
 
+**The picked tab's pill is concentric with the bar** (owner, 2026-12-31): 8px of air on all four sides, so the
+inner curve runs parallel to the outer one instead of thick on one side and thin on another. The numbers hold
+each other up — bar 68px tall, corner 34; border 1 + padding 8 = 9; the pill is a stadium 50px tall, so its own
+corner is 25, which is 34 − 9. Change the bar's height or its padding and the pill follows by itself, as long as
+both stay `rounded-full`. The tabs share the width evenly (`flex-1`), which is what keeps the first tab's pill
+the same 8px from the end of the bar as from its top.
+
 The tab bar itself is **solid white** (owner, 2026-12-30). It was frosted glass; a list scrolling under it showed
 through and its own labels could not be read. It does not move, and nothing shows through it.
 
@@ -366,6 +376,16 @@ only the search placeholder differs (owner, 2026-12-31).
 Nothing else goes in this band. The orders list used to carry a bell beside the photo as well; it is gone,
 because the Inbox is a tab and counts its own unread. A screen that wants another way in puts it in its own
 body, not in the header.
+
+## The + stands clear of the tab bar
+
+The round + (`<Fab>`) sits **40px above the tab bar** on every tab screen (owner, 2026-12-31). It measures from
+`useTabBarTop()` (`components/layout/tab-bar-metrics.ts`) — the bar's own height plus the phone's gesture bar —
+so the gap is the same on every phone.
+
+It used to be handed `TAB_BAR_SPACE`, which is a *list's* bottom padding, not where the bar is; on a phone with a
+tall gesture bar that left the + touching the bar. Anything else that has to stand clear of the bar measures from
+`useTabBarTop()` too, never from `TAB_BAR_SPACE`.
 
 ## The tab bar
 

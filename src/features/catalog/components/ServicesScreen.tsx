@@ -108,7 +108,7 @@ export function ServicesScreen() {
       )}
 
       {/* A custom request is open to a guest: the form asks for their number at the end. */}
-      <Fab bottom={TAB_BAR_SPACE} onPress={() => router.push('/order/new')} />
+      <Fab onPress={() => router.push('/order/new')} />
     </Screen>
   );
 }
