@@ -2,7 +2,14 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { BrandHeader, Screen, TAB_BAR_SPACE, useRefresh } from '@/components/layout';
+import {
+  BrandHeader,
+  CollapsingChrome,
+  Screen,
+  TAB_BAR_SPACE,
+  useChromeScroll,
+  useRefresh,
+} from '@/components/layout';
 import { ChipRow, EmptyState, Fab, RemotePicture, Skeleton } from '@/components/ui';
 import { useMainServices, useServiceGroups } from '../hooks/useCatalog';
 import type { ServiceKind } from '../catalog.types';
@@ -17,7 +24,8 @@ const CHIP_ICON = 26;
  * Nothing here asks who you are; the question comes at the order.
  *
  * The four bands above the list all have a fixed height, so the list starts in
- * the same place whether there is one service or a thousand.
+ * the same place whether there is one service or a thousand. Reading a long
+ * list rolls them away (`CollapsingChrome`); scrolling back brings them in.
  */
 export function ServicesScreen() {
   const [kind, setKind] = useState<ServiceKind>('HOME');
@@ -32,6 +40,7 @@ export function ServicesScreen() {
     [refetch, refetchGroups]
   );
   const refreshControl = useRefresh(reload);
+  const chromeScroll = useChromeScroll();
 
   /* The admin's own category picture rides in front of the name, as on the web.
      A category with nothing uploaded is its name alone — never a stand-in icon. */
@@ -61,9 +70,11 @@ export function ServicesScreen() {
 
   return (
     <Screen padded={false} edges={['top']}>
-      <BrandHeader search={search} onSearch={setSearch} />
-      <ServiceKindTabs active={kind} onSelect={pickKind} />
-      <ChipRow items={chips} loading={groupsLoading} activeId={groupId} onSelect={setGroupId} />
+      <CollapsingChrome>
+        <BrandHeader search={search} onSearch={setSearch} />
+        <ServiceKindTabs active={kind} onSelect={pickKind} />
+        <ChipRow items={chips} loading={groupsLoading} activeId={groupId} onSelect={setGroupId} />
+      </CollapsingChrome>
 
       {isLoading ? (
         <View className="gap-2 px-3">
@@ -88,6 +99,7 @@ export function ServicesScreen() {
             />
           )}
           refreshControl={refreshControl}
+          {...chromeScroll}
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: TAB_BAR_SPACE }}
           ItemSeparatorComponent={() => <View className="h-1.5" />}
           ListEmptyComponent={<EmptyState title="No services here yet" />}

@@ -1,6 +1,6 @@
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useAnimatedStyle } from 'react-native-reanimated';
 import { AppText, SoftTint, UnreadBadge } from '@/components/ui';
 import { useNotificationUnread } from '@/features/notifications/hooks/useNotifications';
 import { TabIcon } from '@/features/navigation/TabIcon';
@@ -8,9 +8,13 @@ import { TABS, tabShows } from '@/features/navigation/tabs';
 import { useT } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme';
+import { useChromeProgress } from './CollapsingChrome';
 
 /** What a screen must leave free at the bottom so the bar covers nothing. */
 export const TAB_BAR_SPACE = 96;
+
+/** The bar's own height. */
+const BAR_HEIGHT = 68;
 
 /**
  * The floating tab bar: a solid white pill lifted off the bottom edge, the
@@ -18,15 +22,27 @@ export const TAB_BAR_SPACE = 96;
  * on purpose (owner, 2026-12-30): frosted glass let a scrolling list show
  * through and the labels could not be read. Which tabs exist is tabs.ts,
  * never this file.
+ *
+ * It goes down with the band at the top of the screen (`CollapsingChrome`,
+ * owner 2026-12-31): reading a long list leaves the list alone on the screen,
+ * and scrolling back brings the bar up again with the finger.
  */
 export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const t = useT();
   const unreadCount = useNotificationUnread();
   const role = useAuthStore((state) => state.activeRole);
+  const progress = useChromeProgress();
+
+  const lift = Math.max(insets.bottom, 12);
+  // Far enough that the bar and its shadow are off the screen, not clipped on it.
+  const hide = useAnimatedStyle(() => ({
+    transform: [{ translateY: progress.get() * (BAR_HEIGHT + lift + 16) }],
+    opacity: 1 - progress.get(),
+  }));
 
   return (
-    <View
-      style={{ bottom: Math.max(insets.bottom, 12) }}
+    <Animated.View
+      style={[{ bottom: lift }, hide]}
       className="absolute inset-x-4 h-[68px] overflow-hidden rounded-full border border-line bg-white shadow-lg"
     >
       <View className="flex-1 flex-row items-center justify-around">
@@ -71,6 +87,6 @@ export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
           );
         })}
       </View>
-    </View>
+    </Animated.View>
   );
 }

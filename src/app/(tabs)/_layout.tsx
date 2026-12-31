@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { AppTabBar } from '@/components/layout';
+import { AppTabBar, ChromeProvider } from '@/components/layout';
 import { TABS } from '@/features/navigation/tabs';
 
 /**
@@ -9,10 +9,14 @@ import { TABS } from '@/features/navigation/tabs';
  */
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <AppTabBar {...props} />}>
-      {TABS.map((tab) => (
-        <Tabs.Screen key={tab.name} name={tab.name} />
-      ))}
-    </Tabs>
+    // One progress for the band at the top and the bar at the bottom, so
+    // scrolling a list hides and brings back both together (CollapsingChrome).
+    <ChromeProvider>
+      <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <AppTabBar {...props} />}>
+        {TABS.map((tab) => (
+          <Tabs.Screen key={tab.name} name={tab.name} />
+        ))}
+      </Tabs>
+    </ChromeProvider>
   );
 }

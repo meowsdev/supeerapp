@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { View, type RefreshControlProps } from 'react-native';
 import type { ReactElement } from 'react';
-import { TAB_BAR_SPACE } from '@/components/layout';
+import { TAB_BAR_SPACE, type ChromeScroll } from '@/components/layout';
 import { AppText, EmptyState } from '@/components/ui';
 import { ReceiptButton } from '@/features/invoice/components/ReceiptButton';
 import { formatAmount } from '@/lib/format';
@@ -17,9 +17,12 @@ import { OrderRow } from './OrderRow';
 export function OrderHistoryList({
   rows,
   refreshControl,
+  scroll,
 }: {
   rows: HistoryRow[];
   refreshControl: ReactElement<RefreshControlProps>;
+  /** Rolls the screen's header and filters away as this list is read. */
+  scroll?: ChromeScroll;
 }) {
   if (rows.length === 0) {
     return (
@@ -44,6 +47,7 @@ export function OrderHistoryList({
           )
         }
         refreshControl={refreshControl}
+        {...scroll}
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
       />
     </View>

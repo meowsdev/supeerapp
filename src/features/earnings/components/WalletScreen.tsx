@@ -1,7 +1,7 @@
 import { WalletNotFound01Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Header, Refreshable, Screen } from '@/components/layout';
+import { CollapsingChrome, Header, Refreshable, Screen, useChromeScroll } from '@/components/layout';
 import { TAB_BAR_SPACE } from '@/components/layout/AppTabBar';
 import { EmptyState, LoadingState, Skeleton } from '@/components/ui';
 import { queryKeys } from '@/constants/query-keys';
@@ -29,6 +29,7 @@ export function WalletScreen() {
   const earnings = useEarnings();
   const { list, request, cancel } = useWithdrawals();
   const [withdrawing, setWithdrawing] = useState(false);
+  const chromeScroll = useChromeScroll();
 
   if (role !== 'PARTNER') {
     return (
@@ -53,12 +54,15 @@ export function WalletScreen() {
 
   return (
     <Screen padded={false}>
-      <Header title="Wallet" />
+      <CollapsingChrome>
+        <Header title="Wallet" />
+      </CollapsingChrome>
 
       <Refreshable
         onRefresh={async () => {
           await queryClient.invalidateQueries({ queryKey: queryKeys.earnings.all });
         }}
+        {...chromeScroll}
         contentContainerClassName="gap-4 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
       >

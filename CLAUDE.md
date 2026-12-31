@@ -338,6 +338,19 @@ hand into `features/navigation/tab-icon-art.ts` and drawn by `<TabIcon>`; the co
 never the file's. **Wallet has no drawing yet** and keeps the library's icon until the owner adds
 `wallet.svg` / `wallet-fill.svg` — the one place to change is `TabIcon`.
 
+- **Reading a long list hides what is not being read** (`CollapsingChrome`,
+  `components/layout/CollapsingChrome.tsx`, owner 2026-12-31). Scrolling up rolls the band at the top of the
+  tab — the search, the kind tabs, the filter chips — away with the finger, and takes the tab bar down with
+  it; scrolling back down brings both in, by as much as the finger moved. There is no threshold and nothing
+  springs: the band's height follows the scroll, so the list only ever gains the space the band gives up.
+  The top of a list always shows the band again, and so does arriving at a tab.
+
+  A screen joins in with two lines — wrap its header and filters in `<CollapsingChrome>`, and spread
+  `useChromeScroll()` onto the list or `<Refreshable>` that scrolls under it. `ChromeProvider` is mounted
+  once around the tabs (`app/(tabs)/_layout.tsx`), which is how `AppTabBar` moves with a band it does not own.
+  Services, Orders, Inbox and Wallet do this today. The handler is a plain one on purpose: `FlashList` is not
+  an animated component, so a worklet scroll handler would quietly do nothing on it.
+
 The tab bar itself is **solid white** (owner, 2026-12-30). It was frosted glass; a list scrolling under it showed
 through and its own labels could not be read. It does not move, and nothing shows through it.
 

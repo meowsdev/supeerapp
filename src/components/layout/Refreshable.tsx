@@ -38,9 +38,20 @@ type Props = ScrollViewProps & {
 };
 
 /** A scrolling screen that can be pulled down to reload what it shows. */
-export function Refreshable({ children, onRefresh, ref, ...rest }: Props) {
+export function Refreshable({ children, onRefresh, ref, onScroll, ...rest }: Props) {
   const refreshControl = useRefresh(onRefresh);
-  const { ref: keyboardRef, ...keyboardScroll } = useKeyboardAwareScroll();
+  const { ref: keyboardRef, onScroll: keyboardOnScroll, ...keyboardScroll } =
+    useKeyboardAwareScroll();
+
+  // Two readers of the same scroll: the keyboard hook, which remembers where
+  // the list is, and the screen's own (the band that rolls away).
+  const watch = useCallback(
+    (event: Parameters<typeof keyboardOnScroll>[0]) => {
+      keyboardOnScroll(event);
+      onScroll?.(event);
+    },
+    [keyboardOnScroll, onScroll]
+  );
 
   // Two hands on the same ScrollView: the keyboard hook's, and the screen's
   // own when it asked for one (a chat scrolling itself to the newest message).
@@ -57,6 +68,7 @@ export function Refreshable({ children, onRefresh, ref, ...rest }: Props) {
     <ScrollView
       {...keyboardScroll}
       {...rest}
+      onScroll={watch}
       ref={hold}
       refreshControl={refreshControl}
       showsVerticalScrollIndicator={false}

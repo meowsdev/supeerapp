@@ -2,7 +2,14 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { BrandHeader, Screen, TAB_BAR_SPACE, useRefresh } from '@/components/layout';
+import {
+  BrandHeader,
+  CollapsingChrome,
+  Screen,
+  TAB_BAR_SPACE,
+  useChromeScroll,
+  useRefresh,
+} from '@/components/layout';
 import { AppText, ChipRow, EmptyState, Skeleton } from '@/components/ui';
 import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { useT } from '@/lib/i18n';
@@ -19,7 +26,10 @@ import { NotificationRow } from './NotificationRow';
 const matchesFilter = (item: AppNotification, filter?: NotificationFilter) =>
   filter === 'Unread' ? !item.readAt : filter === 'Read' ? Boolean(item.readAt) : true;
 
-/** The bell's list: answers to order requests and the office's notices. */
+/**
+ * The bell's list: answers to order requests and the office's notices. The
+ * search and the chips roll away while it is read (`CollapsingChrome`).
+ */
 export function NotificationsScreen() {
   const t = useT();
   const signedIn = useIsSignedIn();
@@ -28,6 +38,7 @@ export function NotificationsScreen() {
   const feed = useNotificationFeed();
   const { items, markRead, markAllRead, reload } = feed;
   const refreshControl = useRefresh(reload);
+  const chromeScroll = useChromeScroll();
 
   const chips = useMemo(
     () =>
@@ -80,14 +91,16 @@ export function NotificationsScreen() {
 
   return (
     <Screen padded={false} edges={['top']}>
-      <BrandHeader search={search} onSearch={setSearch} placeholder="Search notifications..." />
+      <CollapsingChrome>
+        <BrandHeader search={search} onSearch={setSearch} placeholder="Search notifications..." />
 
-      <ChipRow
-        items={chips}
-        activeId={filter}
-        onSelect={(id) => setFilter(id as NotificationFilter | undefined)}
-        loading={feed.isLoading}
-      />
+        <ChipRow
+          items={chips}
+          activeId={filter}
+          onSelect={(id) => setFilter(id as NotificationFilter | undefined)}
+          loading={feed.isLoading}
+        />
+      </CollapsingChrome>
 
       <View className="flex-row items-center justify-between px-4 pb-1.5">
         <AppText variant="label">{t('Notifications')}</AppText>
@@ -120,6 +133,7 @@ export function NotificationsScreen() {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <NotificationRow item={item} onPress={open} />}
             refreshControl={refreshControl}
+            {...chromeScroll}
             contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
             ItemSeparatorComponent={() => <View className="h-px bg-field" />}
             onEndReached={feed.loadMore}

@@ -2,7 +2,14 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { BrandHeader, Screen, TAB_BAR_SPACE, useRefresh } from '@/components/layout';
+import {
+  BrandHeader,
+  CollapsingChrome,
+  Screen,
+  TAB_BAR_SPACE,
+  useChromeScroll,
+  useRefresh,
+} from '@/components/layout';
 import { ChipRow, EmptyState, Fab, SegmentedTabs, Skeleton, type SegmentItem } from '@/components/ui';
 import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { useT } from '@/lib/i18n';
@@ -23,7 +30,12 @@ const VIEWS: readonly SegmentItem<OrdersView>[] = [
   { id: 'HISTORY', label: 'History' },
 ];
 
-/** The order list. One screen for Client, Partner and Specialist alike. */
+/**
+ * The order list. One screen for Client, Partner and Specialist alike.
+ *
+ * The header, the two views and the status chips roll away while a long list
+ * is read (`CollapsingChrome`), and come back on the way up.
+ */
 export function OrdersScreen() {
   const t = useT();
   const [view, setView] = useState<OrdersView>('LIVE');
@@ -36,6 +48,7 @@ export function OrdersScreen() {
   const { data, isLoading, isError, refetch } = useMyOrders(undefined, signedIn);
   const reload = useCallback(() => refetch(), [refetch]);
   const refreshControl = useRefresh(reload);
+  const chromeScroll = useChromeScroll();
 
   const orders = useMemo(() => data ?? [], [data]);
 
@@ -81,20 +94,22 @@ export function OrdersScreen() {
 
   return (
     <Screen padded={false} edges={['top']}>
-      <BrandHeader search={search} onSearch={setSearch} placeholder="Search orders..." />
+      <CollapsingChrome>
+        <BrandHeader search={search} onSearch={setSearch} placeholder="Search orders..." />
 
-      <View className="pb-1 pt-2">
-        <SegmentedTabs items={VIEWS} active={view} onSelect={setView} />
-      </View>
+        <View className="pb-1 pt-2">
+          <SegmentedTabs items={VIEWS} active={view} onSelect={setView} />
+        </View>
 
-      {view === 'LIVE' ? (
-        <ChipRow
-          items={chips}
-          activeId={group}
-          onSelect={(id) => setGroup(id as OrderGroup | undefined)}
-          loading={isLoading}
-        />
-      ) : null}
+        {view === 'LIVE' ? (
+          <ChipRow
+            items={chips}
+            activeId={group}
+            onSelect={(id) => setGroup(id as OrderGroup | undefined)}
+            loading={isLoading}
+          />
+        ) : null}
+      </CollapsingChrome>
 
       {isLoading ? (
         <View className="mx-2 mt-3 gap-2">
@@ -105,7 +120,7 @@ export function OrdersScreen() {
       ) : isError ? (
         <EmptyState title="Could not load your orders" actionLabel="Try again" onAction={reload} />
       ) : view === 'HISTORY' ? (
-        <OrderHistoryList rows={history} refreshControl={refreshControl} />
+        <OrderHistoryList rows={history} refreshControl={refreshControl} scroll={chromeScroll} />
       ) : (
         // One white card holding every row, with the canvas showing down both
         // sides and a hairline of canvas between the rows (owner's screen).
@@ -115,6 +130,7 @@ export function OrdersScreen() {
             keyExtractor={(order) => order.id}
             renderItem={({ item }) => <OrderRow order={item} />}
             refreshControl={refreshControl}
+            {...chromeScroll}
             contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
             ItemSeparatorComponent={() => <View className="h-px bg-field" />}
             ListEmptyComponent={<EmptyState title="Nothing here yet" />}
