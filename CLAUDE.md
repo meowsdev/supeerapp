@@ -35,6 +35,11 @@ few read from `src/theme/colors.ts`, which mirrors the tokens.
 - **A picked thing wears `<SoftTint>`, never a flat wash.** It is master-web's `chip-soft` / `chip-soft-warm`: the
   airy brand tint over white, for a selected chip, the chosen tab's pill, a picked day or time window, a section's
   icon square. `bg-brand-pink/15` and friends are not it — a hand-mixed opacity of one accent is off-brand.
+  **Two exceptions. `SegmentedTabs`** (owner's mockup, 2026-12-31): its picked half is white with a hairline
+  and a soft shadow. Its track is already white, so a tint there would be the only colour on a colourless
+  surface; the lift says which half is chosen instead. 
+  **And `Chip`** (owner’s screen, 2026-12-31): the picked filter chip is a solid ink pill with white words,
+  one look in every row — the tint and the `solid` prop that chose between them are gone.
 - **Warm (pink → red) belongs to Tap to Schedule alone**: the button that opens the picker (`variant="outlineWarm"`),
   the bar, the picked day, the picked window, Confirm. Everywhere else the chosen thing is the cool tint.
 - A **price** is `text-primary`, never an accent. An **error** is `text-danger` / `border-danger`, never `brand-red`.
@@ -317,11 +322,27 @@ What moves today:
   on the header opens the company's profile from the left edge, as master-web's sidebar does. The panel slides,
   the dim fades with it, and the modal stays mounted until the slide back out has finished.
 
+**The marks are the owner's own** (2026-12-31): `assets/images/tab/*.svg`, a pair per tab — the outline for a
+tab at rest, the solid one for the tab being looked at. Metro has no SVG loader, so each drawing is ported by
+hand into `features/navigation/tab-icon-art.ts` and drawn by `<TabIcon>`; the colour is the bar's ink or muted,
+never the file's. **Wallet has no drawing yet** and keeps the library's icon until the owner adds
+`wallet.svg` / `wallet-fill.svg` — the one place to change is `TabIcon`.
+
 The tab bar itself is **solid white** (owner, 2026-12-30). It was frosted glass; a list scrolling under it showed
 through and its own labels could not be read. It does not move, and nothing shows through it.
 
 When animation is wanted somewhere new, the owner says where; it is added there and written down here.
 `react-native-reanimated` only — no `Animated` from react-native, no third-party animation library.
+
+## The header is the same on every tab (mandatory)
+
+`<BrandHeader>` is **three things and only three** — the menu mark, the search pill, and the one action on the
+right (Join Now for a guest, their photo once they are in). Services, Orders and Inbox all wear it unchanged;
+only the search placeholder differs (owner, 2026-12-31).
+
+Nothing else goes in this band. The orders list used to carry a bell beside the photo as well; it is gone,
+because the Inbox is a tab and counts its own unread. A screen that wants another way in puts it in its own
+body, not in the header.
 
 ## The tab bar
 
@@ -390,11 +411,12 @@ the backend for it:
 
 - **`GET /notifications`** a page at a time (`before` = the createdAt of the last one shown), with `unreadCount`
   beside the items; `unread-count`, `:id/read`, `read-all` and `order/:orderId/read` are the rest.
-- **One hook per job** (`hooks/useNotifications.ts`): `useNotificationUnread()` for the two counts on screen,
+- **One hook per job** (`hooks/useNotifications.ts`): `useNotificationUnread()` for the count on the tab,
   `useNotificationFeed()` for the list and its two read buttons, `useReadOrderNotifications()` for the order screen.
-- **The count is in two places and read from one**: the Inbox tab's corner (`tabs.ts` marks which tab carries it)
-  and the header bell, both `<UnreadBadge>`. Opening an order reads every notification about it (`useOrderChat`),
-  so the bell never counts news the person is looking at.
+- **The count lives in one place: the Inbox tab's corner** (`tabs.ts` marks which tab carries it, drawn by
+  `<UnreadBadge>`). The header carried a second bell until the owner took it out (2026-12-31): the header is the
+  same three things on every tab. Opening an order reads every notification about it (`useOrderChat`), so the
+  count never includes news the person is looking at.
 - **Live, while the app is open**: `useNotificationAlerts()` listens for the backend's `notification` socket event,
   refreshes the count and the list, and shows it as **the phone's own notification** (`trigger: null`) rather than a
   popup of our own — so the banner, the sound and the tap that opens the order are the same whether the app was

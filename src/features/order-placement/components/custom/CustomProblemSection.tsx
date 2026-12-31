@@ -36,7 +36,6 @@ export function CustomProblemSection({ problem }: { problem: CustomProblem }) {
         loading={problem.groupsLoading}
         activeId={problem.groupId}
         allLabel={null}
-        solid
         onSelect={(id) => id && problem.selectGroup(id)}
       />
 

@@ -1,10 +1,4 @@
-import {
-  BubbleChatIcon,
-  Mail01Icon,
-  ShoppingBagCheckIcon,
-  Store01Icon,
-  Wallet01Icon,
-} from '@hugeicons/core-free-icons';
+import type { TabIconName } from './TabIcon';
 import type { Role } from '@/types/role.types';
 
 /**
@@ -17,7 +11,8 @@ export type TabDefinition = {
   name: string;
   /** English is the key; the Bangla line lives in messages/bn.json. */
   title: string;
-  icon: typeof BubbleChatIcon;
+  /** Which of the owner's two drawings this tab wears (`TabIcon`). */
+  icon: TabIconName;
   /** Shown, but faded: the screen behind it is not built yet. */
   comingSoon?: boolean;
   /** The unread count this tab carries on its corner. */
@@ -36,11 +31,11 @@ export type TabDefinition = {
 };
 
 export const TABS: readonly TabDefinition[] = [
-  { name: 'index', title: 'Services', icon: BubbleChatIcon, hiddenFor: ['PARTNER', 'SPECIALIST'] },
-  { name: 'orders', title: 'Orders', icon: ShoppingBagCheckIcon },
-  { name: 'inbox', title: 'Inbox', icon: Mail01Icon, badge: 'notifications' },
-  { name: 'wallet', title: 'Wallet', icon: Wallet01Icon, onlyFor: ['PARTNER'] },
-  { name: 'shop', title: 'Shop', icon: Store01Icon, comingSoon: true },
+  { name: 'index', title: 'Services', icon: 'services', hiddenFor: ['PARTNER', 'SPECIALIST'] },
+  { name: 'orders', title: 'Orders', icon: 'orders' },
+  { name: 'inbox', title: 'Inbox', icon: 'inbox', badge: 'notifications' },
+  { name: 'wallet', title: 'Wallet', icon: 'wallet', onlyFor: ['PARTNER'] },
+  { name: 'shop', title: 'Shop', icon: 'shop', comingSoon: true },
 ];
 
 /** Whether this person's tab bar has that tab. A guest is in no role. */

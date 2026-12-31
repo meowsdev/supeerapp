@@ -17,8 +17,6 @@ type Props = {
   loading?: boolean;
   /** Leave out to drop the "All" chip. */
   allLabel?: string | null;
-  /** The picked chip is a solid ink pill (the order list) instead of the tint. */
-  solid?: boolean;
 };
 
 /**
@@ -34,7 +32,6 @@ export function ChipRow({
   onSelect,
   loading = false,
   allLabel = 'All',
-  solid = false,
 }: Props) {
   const t = useT();
 
@@ -55,7 +52,6 @@ export function ChipRow({
                   key="__all"
                   label={t(allLabel)}
                   selected={!activeId}
-                  solid={solid}
                   onPress={() => onSelect(undefined)}
                 />
               ) : null,
@@ -65,7 +61,6 @@ export function ChipRow({
                   label={item.label}
                   leading={item.leading}
                   selected={item.id === activeId}
-                  solid={solid}
                   onPress={() => onSelect(item.id)}
                 />
               )),

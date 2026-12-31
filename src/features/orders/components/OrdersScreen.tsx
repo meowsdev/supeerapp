@@ -68,7 +68,7 @@ export function OrdersScreen() {
   if (!signedIn) {
     return (
       <Screen padded={false} edges={['top']}>
-        <BrandHeader search={search} onSearch={setSearch} bell placeholder="Search orders..." />
+        <BrandHeader search={search} onSearch={setSearch} placeholder="Search orders..." />
         <EmptyState
           title="Log in to see your orders"
           hint="Your orders and their chats live in your account."
@@ -81,7 +81,7 @@ export function OrdersScreen() {
 
   return (
     <Screen padded={false} edges={['top']}>
-      <BrandHeader search={search} onSearch={setSearch} bell placeholder="Search orders..." />
+      <BrandHeader search={search} onSearch={setSearch} placeholder="Search orders..." />
 
       <View className="pb-1 pt-2">
         <SegmentedTabs items={VIEWS} active={view} onSelect={setView} />
@@ -93,7 +93,6 @@ export function OrdersScreen() {
           activeId={group}
           onSelect={(id) => setGroup(id as OrderGroup | undefined)}
           loading={isLoading}
-          solid
         />
       ) : null}
 

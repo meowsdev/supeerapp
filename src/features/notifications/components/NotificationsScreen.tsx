@@ -87,7 +87,6 @@ export function NotificationsScreen() {
         activeId={filter}
         onSelect={(id) => setFilter(id as NotificationFilter | undefined)}
         loading={feed.isLoading}
-        solid
       />
 
       <View className="flex-row items-center justify-between px-4 pb-1.5">

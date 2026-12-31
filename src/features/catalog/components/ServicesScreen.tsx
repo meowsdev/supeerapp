@@ -3,11 +3,14 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { BrandHeader, Screen, TAB_BAR_SPACE, useRefresh } from '@/components/layout';
-import { ChipRow, EmptyState, Fab, Skeleton } from '@/components/ui';
+import { ChipRow, EmptyState, Fab, RemotePicture, Skeleton } from '@/components/ui';
 import { useMainServices, useServiceGroups } from '../hooks/useCatalog';
 import type { ServiceKind } from '../catalog.types';
 import { ServiceKindTabs } from './ServiceKindTabs';
 import { ServiceRow } from './ServiceRow';
+
+/** The category picture in a chip: square with soft corners, inside the 44px pill. */
+const CHIP_ICON = 26;
 
 /**
  * The app's first screen, open to everyone: the catalog, as the web shows it.
@@ -30,8 +33,17 @@ export function ServicesScreen() {
   );
   const refreshControl = useRefresh(reload);
 
+  /* The admin's own category picture rides in front of the name, as on the web.
+     A category with nothing uploaded is its name alone — never a stand-in icon. */
   const chips = useMemo(
-    () => groups.map((group) => ({ id: group.id, label: group.name })),
+    () =>
+      groups.map((group) => ({
+        id: group.id,
+        label: group.name,
+        leading: group.iconUrl ? (
+          <RemotePicture source={group.iconUrl} size={CHIP_ICON} rounded={8} />
+        ) : undefined,
+      })),
     [groups]
   );
 

@@ -1,9 +1,9 @@
-import { HugeiconsIcon } from '@hugeicons/react-native';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { AppText, SoftTint, UnreadBadge } from '@/components/ui';
 import { useNotificationUnread } from '@/features/notifications/hooks/useNotifications';
+import { TabIcon } from '@/features/navigation/TabIcon';
 import { TABS, tabShows } from '@/features/navigation/tabs';
 import { useT } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -56,11 +56,11 @@ export function AppTabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
               ) : null}
 
               <View>
-                <HugeiconsIcon
-                  icon={tab.icon}
+                <TabIcon
+                  name={tab.icon}
                   size={23}
                   color={focused ? colors.ink : colors.muted}
-                  strokeWidth={focused ? 2.2 : 1.7}
+                  filled={focused}
                 />
                 {tab.badge === 'notifications' ? <UnreadBadge count={unreadCount} /> : null}
               </View>
