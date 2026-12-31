@@ -61,6 +61,16 @@ src/types/        shared types (role, user, api envelope)
 
 A screen never calls axios: it calls a hook, the hook calls a service, the service calls `api`.
 
+## Pictures and sounds live in `assets/`, by what they are for
+
+Four folders, and a file belongs to exactly one (`assets/README.md` is the full map, owner 2026-12-31):
+`app-icon/` what the phone and the browser show outside the app (only `app.json` reads these),
+`brand/` the supeer marks the app draws, `icons/tab/` the owner's drawn tab marks as the SVG files they
+came in, `sounds/` what the app plays.
+
+Every other icon comes from **Hugeicons**, never from a file. A picture nothing loads is deleted, not kept:
+Expo's starter icons and splash were removed on 2026-12-31.
+
 ## Code a human can read (mandatory)
 
 Root `AGENTS.md` rule 5 in this app's own words. It holds for new code and for any file you touch.
@@ -322,7 +332,7 @@ What moves today:
   on the header opens the company's profile from the left edge, as master-web's sidebar does. The panel slides,
   the dim fades with it, and the modal stays mounted until the slide back out has finished.
 
-**The marks are the owner's own** (2026-12-31): `assets/images/tab/*.svg`, a pair per tab — the outline for a
+**The marks are the owner's own** (2026-12-31): `assets/icons/tab/*.svg`, a pair per tab — the outline for a
 tab at rest, the solid one for the tab being looked at. Metro has no SVG loader, so each drawing is ported by
 hand into `features/navigation/tab-icon-art.ts` and drawn by `<TabIcon>`; the colour is the bar's ink or muted,
 never the file's. **Wallet has no drawing yet** and keeps the library's icon until the owner adds

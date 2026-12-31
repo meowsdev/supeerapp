@@ -1,5 +1,5 @@
 /**
- * The owner's own tab marks, `assets/images/tab/*.svg` ported by hand
+ * The owner's own tab marks, `assets/icons/tab/*.svg` ported by hand
  * (2026-12-31). Metro has no SVG loader and a PNG would go soft on a big
  * screen, so each drawing lives here as its paths, exactly as the file has
  * them — `react-native-svg` draws them at any size.

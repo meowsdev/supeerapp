@@ -4,7 +4,7 @@ import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Stop } from 'reac
  * The menu mark on the header: the supeer heart with the three dots sitting in
  * a white disc at its corner — one button that says "this opens the menu".
  *
- * It is `assets/images/menu-logo.svg` drawn in code, the way `BrandLoader`
+ * It is `assets/brand/menu-logo.svg` drawn in code, the way `BrandLoader`
  * draws the loading heart: this app has no SVG loader in Metro, and a PNG of a
  * logo goes soft on a dense screen. The colours below are the artwork's own
  * stops, copied from that file — a logo is a drawing, not a themed surface, so

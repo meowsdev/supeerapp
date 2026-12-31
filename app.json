@@ -4,7 +4,7 @@
     "slug": "supeerapp",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/brand/icon.png",
+    "icon": "./assets/app-icon/icon.png",
     "scheme": "supeerapp",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -13,16 +13,16 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/brand/android-foreground.png",
-        "backgroundImage": "./assets/images/brand/android-background.png",
-        "monochromeImage": "./assets/images/brand/android-monochrome.png"
+        "foregroundImage": "./assets/app-icon/adaptive-foreground.png",
+        "backgroundImage": "./assets/app-icon/adaptive-background.png",
+        "monochromeImage": "./assets/app-icon/adaptive-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.supeer.mobile"
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/app-icon/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -30,7 +30,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/brand/splash.png",
+          "image": "./assets/app-icon/splash.png",
           "imageWidth": 140
         }
       ],

@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * One tab's mark, in the two states the owner drew (`assets/images/tab`,
+ * One tab's mark, in the two states the owner drew (`assets/icons/tab`,
  * 2026-12-31): the outline at rest, the solid one when that tab is open.
  * The colour is the bar's, never the file's.
  *
