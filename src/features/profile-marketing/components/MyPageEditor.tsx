@@ -20,6 +20,10 @@ import { WorkRow } from './WorkRow';
  * A video or a recording **must** be a YouTube link; the field says so while it is being typed, because
  * the server drops such a row on save and a link that looked accepted and then vanished is worse than one
  * refused straight away.
+ *
+ * **There is no Links field** (owner, 2027-01-01): a Facebook page or a website on a public page lets a
+ * client reach the partner off the app, and the next job then happens with no order, no agreed price and
+ * no record. Anything a partner saved before is kept, simply never published (`withoutContactLinks`).
  */
 export function MyPageEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT();
@@ -93,42 +97,6 @@ export function MyPageEditor({ open, onClose }: { open: boolean; onClose: () => 
           label={t('Add work')}
           className="mt-3"
           onPress={() => edit({ works: [...page.works, newWork()] })}
-        />
-
-        <AppText variant="label" className="mt-6 text-muted">
-          {t('Links')}
-        </AppText>
-        <View className="mt-2 gap-3">
-          {page.links.map((link, index) => (
-            <View key={index} className="gap-2 rounded-2xl border border-line bg-white p-3">
-              <Input
-                value={link.label}
-                onChangeText={(label) =>
-                  edit({ links: page.links.map((row, at) => (at === index ? { ...row, label } : row)) })
-                }
-                placeholder={t('Name')}
-              />
-              <Input
-                value={link.url}
-                onChangeText={(url) =>
-                  edit({ links: page.links.map((row, at) => (at === index ? { ...row, url } : row)) })
-                }
-                placeholder="https://"
-                autoCapitalize="none"
-              />
-              <Button
-                variant="outline"
-                label={t('Remove')}
-                onPress={() => edit({ links: page.links.filter((_, at) => at !== index) })}
-              />
-            </View>
-          ))}
-        </View>
-        <Button
-          variant="outline"
-          label={t('Add link')}
-          className="mt-3"
-          onPress={() => edit({ links: [...page.links, { label: '', url: '' }] })}
         />
       </View>
     </SheetShell>

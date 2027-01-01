@@ -1,46 +1,62 @@
-import { useMemo } from 'react';
-import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { ArrowRight01Icon, HandshakeIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, HandshakeIcon } from '@hugeicons/core-free-icons';
 import { Pressable, View } from 'react-native';
-import { AppText, Price, RemotePicture, SectionCard } from '@/components/ui';
+import { AppText, SectionCard, Skeleton } from '@/components/ui';
+import { queryKeys } from '@/constants/query-keys';
+import { catalogService } from '@/features/catalog/catalog.service';
+import { PackageCard } from '@/features/catalog/components/PackageCard';
 import { useMainServices } from '@/features/catalog/hooks/useCatalog';
+import type { CatalogSubServiceCard } from '@/features/catalog/catalog.types';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
-import type { PartnerPage, PartnerSkill } from '../partner-page.types';
-
-/** The picture beside a package's name, the size the catalog rows use. */
-const THUMB = 44;
+import type { PartnerPage } from '../partner-page.types';
 
 /**
- * **What this partner does — and nothing else.** Every row is one of their own packages, the ones they
+ * **What this partner does — and nothing else.** Every card is one of their own packages, the ones they
  * have switched on for themselves (`ServiceAssignee`); the catalog's other work is not here, and nor is
- * any other partner's. The backend answers their page with their own assignments alone, so a row that is
- * drawn is a row they have taken on.
+ * any other partner's. The backend answers their page with their own assignments alone, and the catalog
+ * read below is then narrowed to exactly those ids.
  *
- * The packages sit under the main service they belong to, the way the catalog stacks them, and each one
- * opens the ordinary package page with this partner carried along: the same options at the same prices,
- * the order simply goes to them. What a package cannot price up front says so instead of showing a number
- * that would not hold — that work is agreed in the chat, through Custom order below.
+ * **The cards are the catalog's own cards** (`PackageCard`), nothing drawn twice: the same picture, price,
+ * option picker and Tap to Schedule a client sees on a service's page. The only difference is where the
+ * order goes — this partner, picked by the client, with no offer wave.
+ *
+ * The packages sit under the main service they belong to, and each service **folds away** (owner,
+ * 2027-01-01): a partner with many skills would otherwise be a long scroll. The first is open, the rest
+ * wait to be asked for.
  */
 export function PartnerWorkSection({ page }: { page: PartnerPage }) {
   const t = useT();
   // Only for the headings: which main service each package of theirs belongs to.
   const { services } = useMainServices(page.kind);
 
-  const groups = useMemo(() => {
-    const byCategory = new Map<string, PartnerSkill[]>();
-    for (const skill of page.skills) {
-      const held = byCategory.get(skill.categoryId);
-      if (held) held.push(skill);
-      else byCategory.set(skill.categoryId, [skill]);
-    }
-    return [...byCategory].map(([categoryId, skills]) => ({
-      categoryId,
-      name: services.find((service) => service.id === categoryId)?.name ?? '',
-      skills,
-    }));
-  }, [page.skills, services]);
+  const categoryIds = useMemo(
+    () => [...new Set(page.skills.map((skill) => skill.categoryId))],
+    [page.skills]
+  );
+  const skillIds = useMemo(() => new Set(page.skills.map((skill) => skill.id)), [page.skills]);
+
+  /*
+   * One catalog read per main service, on the very key the service page uses: a client who has already
+   * opened that service pays for nothing here, and the cards are the same objects either way.
+   */
+  const reads = useQueries({
+    queries: categoryIds.map((categoryId) => ({
+      queryKey: queryKeys.catalog.service(categoryId),
+      queryFn: () => catalogService.mainService(categoryId),
+      staleTime: 60_000,
+    })),
+  });
+
+  const groups = categoryIds.map((categoryId, index) => ({
+    categoryId,
+    name: services.find((service) => service.id === categoryId)?.name ?? reads[index]?.data?.name ?? '',
+    isLoading: reads[index]?.isLoading ?? false,
+    // Their own packages of this service, and no others.
+    packs: (reads[index]?.data?.services ?? []).filter((pack) => skillIds.has(pack.id)),
+  }));
 
   if (groups.length === 0) return null;
 
@@ -50,53 +66,75 @@ export function PartnerWorkSection({ page }: { page: PartnerPage }) {
         {t('Pick a package, or order custom below and agree the price in the chat.')}
       </AppText>
 
-      {groups.map((group) => (
-        <View key={group.categoryId} className="gap-2">
-          {group.name ? <AppText variant="label">{group.name}</AppText> : null}
-          {group.skills.map((skill) => (
-            <PackageRow key={skill.id} skill={skill} partnerUserId={page.userId} />
-          ))}
-        </View>
+      {groups.map((group, index) => (
+        <ServiceGroup
+          key={group.categoryId}
+          group={group}
+          partnerUserId={page.userId}
+          startsOpen={index === 0}
+        />
       ))}
     </SectionCard>
   );
 }
 
-/** One package of theirs: what it is, what it costs, and the way into ordering it. */
-function PackageRow({
-  skill,
+type Group = {
+  categoryId: string;
+  name: string;
+  isLoading: boolean;
+  packs: CatalogSubServiceCard[];
+};
+
+/** One main service of theirs, folded: its name and how many packages, then the cards when it is opened. */
+function ServiceGroup({
+  group,
   partnerUserId,
+  startsOpen,
 }: {
-  skill: PartnerSkill;
+  group: Group;
   partnerUserId: string;
+  startsOpen: boolean;
 }) {
   const t = useT();
-  const priced = skill.isFixedPrice && skill.basePrice > 0;
+  const [isOpen, setIsOpen] = useState(startsOpen);
 
   return (
-    <Pressable
-      onPress={() =>
-        router.push({
-          pathname: '/package/[id]',
-          params: { id: skill.id, partnerId: partnerUserId },
-        })
-      }
-      className="flex-row items-center gap-3 rounded-xl bg-surface p-2.5"
-    >
-      <RemotePicture source={skill.imageUrl} size={THUMB} rounded={10} />
-      <View className="min-w-0 flex-1 gap-0.5">
-        <AppText variant="bodyStrong" numberOfLines={1}>
-          {skill.name}
+    <View className="overflow-hidden rounded-xl border border-line">
+      <Pressable
+        onPress={() => setIsOpen((open) => !open)}
+        className="flex-row items-center gap-2 bg-white px-3 py-2.5"
+      >
+        <AppText variant="bodyStrong" numberOfLines={1} className="flex-1">
+          {group.name}
         </AppText>
-        {priced ? (
-          <Price amount={skill.basePrice} prefix={t('Starts from')} />
-        ) : (
-          <AppText variant="caption" className="text-muted">
-            {t('Price after the job is seen')}
-          </AppText>
-        )}
-      </View>
-      <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={colors.muted} strokeWidth={2} />
-    </Pressable>
+        <AppText variant="caption" className="text-muted">
+          {group.isLoading
+            ? t('Loading...')
+            : `${group.packs.length} ${t(group.packs.length === 1 ? 'package' : 'packages')}`}
+        </AppText>
+        <View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}>
+          <HugeiconsIcon icon={ArrowDown01Icon} size={18} color={colors.muted} strokeWidth={2} />
+        </View>
+      </Pressable>
+
+      {isOpen ? (
+        <View className="gap-2.5 border-t border-line bg-canvas p-2.5">
+          {group.isLoading ? <Skeleton className="h-32 w-full rounded-2xl" /> : null}
+          {!group.isLoading && group.packs.length === 0 ? (
+            <AppText variant="caption" className="py-2 text-center text-muted">
+              {t('Nothing published here yet.')}
+            </AppText>
+          ) : null}
+          {group.packs.map((pack) => (
+            <PackageCard
+              key={pack.id}
+              mainServiceId={group.categoryId}
+              pack={pack}
+              partnerUserId={partnerUserId}
+            />
+          ))}
+        </View>
+      ) : null}
+    </View>
   );
 }

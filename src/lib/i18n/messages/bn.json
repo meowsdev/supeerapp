@@ -832,5 +832,8 @@
   "The new day and time": "নতুন দিন ও সময়",
   "The follow-up time was changed.": "ফলো-আপের সময় বদলে গেছে।",
   "You already have": "আপনার আগে থেকেই আছে",
-  "more orders on this day at this time. You can still take it, but you have to reach each one on time, or every one of them counts as late.": "টা অর্ডার এই দিনে এই সময়ে। নিতে পারেন, তবে প্রত্যেকটাতেই সময়মতো পৌঁছাতে হবে, নইলে সবগুলোই দেরি হিসেবে গণ্য হবে।"
+  "more orders on this day at this time. You can still take it, but you have to reach each one on time, or every one of them counts as late.": "টা অর্ডার এই দিনে এই সময়ে। নিতে পারেন, তবে প্রত্যেকটাতেই সময়মতো পৌঁছাতে হবে, নইলে সবগুলোই দেরি হিসেবে গণ্য হবে।",
+  "package": "প্যাকেজ",
+  "Nothing published here yet.": "এখানে এখনো কিছু পাবলিশ হয়নি।",
+  "Loading...": "লোড হচ্ছে..."
 }

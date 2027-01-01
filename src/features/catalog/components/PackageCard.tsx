@@ -16,6 +16,12 @@ import { toCartLine } from './package-option';
 type Props = {
   mainServiceId: string;
   pack: CatalogSubServiceCard;
+  /**
+   * The partner whose page this card is on (owner, 2027-01-01): the same package at the same price,
+   * ordered from them. It rides with the cart line and with the package page, so the order ends up in
+   * their hands and no offer wave goes out. Left out on the catalog's own pages, which name nobody.
+   */
+  partnerUserId?: string;
 };
 
 /**
@@ -23,7 +29,7 @@ type Props = {
  * is showing, and the way to order it. Tapping the card opens the package's
  * own page; Tap to Schedule puts the shown option in the cart and asks when.
  */
-export function PackageCard({ mainServiceId, pack }: Props) {
+export function PackageCard({ mainServiceId, pack, partnerUserId }: Props) {
   const t = useT();
   const add = useCartStore((state) => state.add);
   const openSchedule = useScheduleStore((state) => state.open);
@@ -34,13 +40,18 @@ export function PackageCard({ mainServiceId, pack }: Props) {
 
   const schedule = () => {
     const line = option && toCartLine(pack, option);
-    if (line) add(mainServiceId, line);
+    if (line) add(mainServiceId, line, partnerUserId);
     openSchedule(mainServiceId);
   };
 
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/package/[id]', params: { id: pack.id } })}
+      onPress={() =>
+        router.push({
+          pathname: '/package/[id]',
+          params: partnerUserId ? { id: pack.id, partnerId: partnerUserId } : { id: pack.id },
+        })
+      }
       className="flex-row gap-2.5 rounded-2xl bg-white p-2.5"
     >
       <RemotePicture source={pack.imageUrl} size={92} rounded={14} />
