@@ -15,17 +15,8 @@ import { ReviewsSection } from './package/ReviewsSection';
 /**
  * One package, top to bottom: its options to order, then everything about it
  * and the service it belongs to. Tap to Schedule stays pinned at the bottom.
- *
- * `partnerUserId` is set when the page was opened from a partner's own list of work (owner,
- * 2027-01-01): the package is the same, the order simply goes to them.
  */
-export function PackageDetailScreen({
-  id,
-  partnerUserId,
-}: {
-  id: string;
-  partnerUserId?: string;
-}) {
+export function PackageDetailScreen({ id }: { id: string }) {
   const { data: pack, isLoading, isError, refetch } = usePackage(id);
   // The service's own rating, packages and pictures, for the row and the headings.
   const { data: service, refetch: refetchService } = useMainService(pack?.categoryId ?? '');
@@ -65,11 +56,7 @@ export function PackageDetailScreen({
       <Header title={pack.name} showBack />
 
       <Refreshable onRefresh={reload} contentContainerStyle={{ paddingBottom: 16, gap: 10 }}>
-        <OptionsRow
-          mainServiceId={pack.categoryId}
-          pack={pack}
-          partnerUserId={partnerUserId}
-        />
+        <OptionsRow mainServiceId={pack.categoryId} pack={pack} />
 
         <View className="gap-2.5 px-3">
           <AboutPackage

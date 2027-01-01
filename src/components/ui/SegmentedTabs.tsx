@@ -25,9 +25,10 @@ type Props<T extends string> = {
   active: T;
   onSelect: (id: T) => void;
   /**
-   * A control of its own, sharing the track on the left of the halves: the first tab's
-   * Services / Partners toggle. It hugs its words rather than taking an equal share, so the
-   * halves beside it keep room for their names.
+   * A control of its own, **outside** the track and on its left: the first tab's Services / Partners
+   * toggle (owner's drawing, 2027-01-01). It used to share the track, which read as three halves of one
+   * question; it is a separate question, so it is a separate part. It hugs its words and the track takes
+   * the rest.
    */
   leading?: React.ReactNode;
 };
@@ -46,8 +47,9 @@ export function SegmentedTabs<T extends string>({ items, active, onSelect, leadi
   return (
     // 10px down each side: the same gutter the stacks below keep (`ROW_GUTTER`),
     // so the track and the cards share one edge instead of stepping in and out.
-    <View className="mx-2.5 h-[52px] flex-row items-center rounded-full bg-white p-1">
+    <View className="mx-2.5 flex-row items-center gap-2">
       {leading}
+      <View className="h-[52px] flex-1 flex-row items-center rounded-full bg-white p-1">
       {items.map((item) => {
         const picked = item.id === active;
         /*
@@ -102,6 +104,7 @@ export function SegmentedTabs<T extends string>({ items, active, onSelect, leadi
           </View>
         );
       })}
+      </View>
     </View>
   );
 }

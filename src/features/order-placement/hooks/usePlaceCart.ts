@@ -13,8 +13,6 @@ import { useOrderPlaceFields } from './useOrderPlaceFields';
  */
 export function usePlaceCart(serviceId: string) {
   const lines = useCartStore((state) => state.carts[serviceId]) ?? NO_LINES;
-  // Filled from a partner's own page: the order is theirs from the start, nobody else is asked.
-  const partnerUserId = useCartStore((state) => state.cartPartners[serviceId]);
   const clearCart = useCartStore((state) => state.clear);
   const picked = useScheduleStore((state) => state.schedules[serviceId]);
   const clearSchedule = useScheduleStore((state) => state.clear);
@@ -46,7 +44,6 @@ export function usePlaceCart(serviceId: string) {
         categoryId: serviceId,
         items,
         description: description.trim() || undefined,
-        partnerUserId,
       } satisfies PlaceCartRequest),
     onSuccess: ({ order }) => {
       clearCart(serviceId);

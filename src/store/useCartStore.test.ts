@@ -16,54 +16,36 @@ const line = (variantId: string): CartLine => ({
   quantity: 1,
 });
 
-const reset = () => useCartStore.setState({ carts: {}, cartPartners: {} });
+const reset = () => useCartStore.setState({ carts: {} });
 const cart = () => useCartStore.getState().carts['cat-1'] ?? [];
-const partnerOf = () => useCartStore.getState().cartPartners['cat-1'];
 
-describe('whose cart it is', () => {
+describe('the cart of one service', () => {
   beforeEach(reset);
 
-  it('is nobody in particular when the option came from the catalog', () => {
+  it('holds the options added to it, in the order they were added', () => {
     useCartStore.getState().add('cat-1', line('v1'));
-    expect(partnerOf()).toBeUndefined();
-    expect(cart()).toHaveLength(1);
-  });
-
-  it('remembers the partner whose page the option came from', () => {
-    useCartStore.getState().add('cat-1', line('v1'), 'u-p');
-    expect(partnerOf()).toBe('u-p');
-  });
-
-  it('keeps adding to the same cart while it is the same partner', () => {
-    useCartStore.getState().add('cat-1', line('v1'), 'u-p');
-    useCartStore.getState().add('cat-1', line('v2'), 'u-p');
+    useCartStore.getState().add('cat-1', line('v2'));
     expect(cart().map((item) => item.variantId)).toEqual(['v1', 'v2']);
   });
 
-  it('starts the cart again when another partner is picked: one order, one partner', () => {
-    useCartStore.getState().add('cat-1', line('v1'), 'u-p');
-    useCartStore.getState().add('cat-1', line('v2'), 'u-other');
-    expect(cart().map((item) => item.variantId)).toEqual(['v2']);
-    expect(partnerOf()).toBe('u-other');
+  it('raises the quantity instead of holding the same option twice', () => {
+    useCartStore.getState().add('cat-1', line('v1'));
+    useCartStore.getState().add('cat-1', line('v1'));
+    expect(cart()).toHaveLength(1);
+    expect(cart()[0].quantity).toBe(2);
   });
 
-  it('starts it again going back to the catalog, and forgets the partner', () => {
-    useCartStore.getState().add('cat-1', line('v1'), 'u-p');
-    useCartStore.getState().add('cat-1', line('v2'));
-    expect(cart().map((item) => item.variantId)).toEqual(['v2']);
-    expect(partnerOf()).toBeUndefined();
-  });
-
-  it('forgets the partner when the cart is emptied', () => {
-    useCartStore.getState().add('cat-1', line('v1'), 'u-p');
+  it('empties on clear', () => {
+    useCartStore.getState().add('cat-1', line('v1'));
     useCartStore.getState().clear('cat-1');
-    expect(partnerOf()).toBeUndefined();
+    expect(cart()).toEqual([]);
   });
 
-  it('leaves another service\u2019s cart alone', () => {
-    useCartStore.getState().add('cat-1', line('v1'), 'u-p');
+  /* One cart per main service: an order is one service's worth of work, never two. */
+  it("leaves another service's cart alone", () => {
+    useCartStore.getState().add('cat-1', line('v1'));
     useCartStore.getState().add('cat-2', line('v9'));
-    expect(partnerOf()).toBe('u-p');
+    expect(cart()).toHaveLength(1);
     expect(useCartStore.getState().carts['cat-2']).toHaveLength(1);
   });
 });
