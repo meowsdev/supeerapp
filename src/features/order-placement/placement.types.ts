@@ -8,6 +8,11 @@ export type CartItemRequest = {
 export type PlaceCartRequest = {
   categoryId: string;
   items: CartItemRequest[];
+  /**
+   * The partner whose page this cart was filled from (owner, 2027-01-01). Left out, the order is
+   * offered to partners the usual way; given, it is theirs and they must offer every item in it.
+   */
+  partnerUserId?: string;
   /** Home & Field only: a digital order is delivered online and has no place. */
   districtId?: number;
   upazilaId?: number;
@@ -39,6 +44,11 @@ export type OrderPlaceValues = {
 export type PlaceCustomRequest = {
   categoryId: string;
   description: string;
+  /**
+   * The partner the client picked themselves, by their account id (owner, 2027-01-01). Left out, the
+   * order is offered to partners the usual way; given, it is that partner's from the start.
+   */
+  partnerUserId?: string;
   /** Home & Field only: a digital request is delivered online and has no place. */
   districtId?: number;
   upazilaId?: number;

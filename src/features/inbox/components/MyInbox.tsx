@@ -5,6 +5,7 @@ import { TAB_BAR_SPACE, useChromeScroll, useRefresh } from '@/components/layout'
 import { EmptyState, ROW_GAP, ROW_GUTTER, Skeleton, placeInStack } from '@/components/ui';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useInboxThreads } from '../hooks/useInbox';
+import type { InboxThread } from '../inbox.types';
 import { ThreadRow } from './ThreadRow';
 
 /**
@@ -17,7 +18,8 @@ export function MyInbox({
 }: {
   /** The header's search pill: here it narrows the list by who the thread is with. */
   search: string;
-  onOpen: (conversationId: string) => void;
+  /** The row's thread and who it is with: the screen decides whether that opens them or the chat. */
+  onOpen: (thread: InboxThread, who: { id: string }) => void;
 }) {
   const viewerId = useAuthStore((state) => state.user?.id);
   const { threads, withWhom, isLoading, isError, refetch } = useInboxThreads();
@@ -59,7 +61,7 @@ export function MyInbox({
           who={withWhom(item)}
           viewerId={viewerId}
           place={placeInStack(index, shown.length)}
-          onPress={() => onOpen(item.id)}
+          onPress={() => onOpen(item, withWhom(item))}
         />
       )}
       refreshControl={refreshControl}
@@ -72,7 +74,7 @@ export function MyInbox({
         ) : (
           <EmptyState
             title="No messages yet"
-            hint="Find a partner beside this tab and say hello."
+            hint="Order from a partner on the Services tab to start talking."
           />
         )
       }

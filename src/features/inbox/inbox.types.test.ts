@@ -1,4 +1,4 @@
-import { otherSide, partnerName, type InboxThread } from './inbox.types';
+import { otherSide, type InboxThread } from './inbox.types';
 
 const thread = (clientId: string | null, partnerId: string | null, names: Partial<Record<'client' | 'partner', string | null>> = {}): InboxThread => ({
   id: 't1',
@@ -8,21 +8,6 @@ const thread = (clientId: string | null, partnerId: string | null, names: Partia
   // `in`, not `??`: a test that passes `null` means null, and `??` would quietly hand back the default.
   clientUser: clientId ? { id: clientId, name: 'client' in names ? names.client! : 'Karim' } : null,
   partnerUser: partnerId ? { id: partnerId, name: 'partner' in names ? names.partner! : 'Rahim' } : null,
-});
-
-describe('partnerName', () => {
-  it('prefers what a partner calls themselves', () => {
-    expect(partnerName({ name: 'Rahim', companyName: 'Rahim Electric' })).toBe('Rahim Electric');
-  });
-
-  it('falls back to their own name, then to the word', () => {
-    expect(partnerName({ name: 'Rahim', companyName: null })).toBe('Rahim');
-    expect(partnerName({ name: null, companyName: null })).toBe('Partner');
-  });
-
-  it('treats a name of only spaces as no name', () => {
-    expect(partnerName({ name: '  ', companyName: '   ' })).toBe('Partner');
-  });
 });
 
 describe('otherSide', () => {

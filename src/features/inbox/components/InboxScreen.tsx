@@ -4,50 +4,32 @@ import { BrandHeader, CollapsingChrome, Screen } from '@/components/layout';
 import { EmptyState } from '@/components/ui';
 import { useIsSignedIn } from '@/features/auth/hooks/useRequireAuth';
 import { useT } from '@/lib/i18n';
-import { can } from '@/lib/permissions';
-import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/useAuthStore';
-import { userRole } from '@/types/user.types';
-import { useDirectoryFilters } from '../hooks/useDirectoryFilters';
-import { useOpenThread } from '../hooks/useInbox';
-import type { DirectoryPartner } from '../inbox.types';
-import { InboxTabs, type InboxSide } from './InboxTabs';
+import type { InboxThread } from '../inbox.types';
 import { MyInbox } from './MyInbox';
-import { PartnerDirectory } from './PartnerDirectory';
 
 /**
- * The Inbox tab: on the left the person's own threads, one per partner, and on the right the directory of
- * who they could talk to (owner's screens, 2026-12-31).
+ * The Inbox tab: the person's own threads, one per partner, and nothing else (owner, 2027-01-01).
+ * No tabs and no filters — who they are talking to is the whole list. Looking for somebody new
+ * happens on the first tab, where the Partners toggle sits beside the services.
  *
- * **The whole tab needs an account** (owner, 2026-12-31): signed out it asks to log in, exactly as Orders
- * does, and neither half is shown. The catalog is the one thing a guest browses.
+ * **A client's row opens the partner, not the chat** (owner, 2027-01-01): the same rule the directory
+ * follows, so a partner is read before they are written to, and their page is where the chat is opened
+ * from. A worker's rows are their clients, who have no such page, so those open the chat as before.
  *
- * **Only a client gets the right half** (`inbox.findPartners`, owner 2026-12-31). A partner or a specialist
- * has one list and no directory: they answer whoever wrote to them, and never go looking for people to
- * write to.
+ * **The whole tab needs an account** (owner, 2026-12-31): signed out it asks to log in, exactly as
+ * Orders does. The catalog is the one thing a guest browses.
  */
 export function InboxScreen() {
   const t = useT();
   const signedIn = useIsSignedIn();
-  const canFindPartners = can(userRole(useAuthStore((state) => state.user)), 'inbox.findPartners');
-  const [pickedSide, setSide] = useState<InboxSide>('MINE');
-  const side: InboxSide = canFindPartners ? pickedSide : 'MINE';
+  const role = useAuthStore((state) => state.activeRole);
   const [search, setSearch] = useState('');
-  const filters = useDirectoryFilters();
-  const openThread = useOpenThread();
 
-  const openChat = (conversationId: string) =>
-    router.push({ pathname: '/chat/[id]', params: { id: conversationId } });
-
-  // Nobody reaches this without an account: the whole tab is behind the gate below.
-  const openWith = (partner: DirectoryPartner) =>
-    openThread.mutate(
-      { partnerId: partner.userId, serviceId: filters.serviceId },
-      {
-        onSuccess: (thread) => openChat(thread.id),
-        onError: () => toast.error('Could not open this chat'),
-      }
-    );
+  const openRow = (thread: InboxThread, who: { id: string }) =>
+    role === 'CLIENT' || role === null
+      ? router.push({ pathname: '/partner/[id]', params: { id: who.id } })
+      : router.push({ pathname: '/chat/[id]', params: { id: thread.id } });
 
   // Browsing the catalog needs no account; everything in here is between this person and a partner.
   if (!signedIn) {
@@ -67,21 +49,10 @@ export function InboxScreen() {
   return (
     <Screen padded={false} edges={['top']}>
       <CollapsingChrome>
-        <BrandHeader
-          search={search}
-          onSearch={setSearch}
-          placeholder={side === 'MINE' ? t('Search messages') : t('Search partners')}
-        />
-        {canFindPartners ? (
-          <InboxTabs side={side} onSide={setSide} kind={filters.kind} onKind={filters.pickKind} />
-        ) : null}
+        <BrandHeader search={search} onSearch={setSearch} placeholder={t('Search messages')} />
       </CollapsingChrome>
 
-      {side === 'MINE' ? (
-        <MyInbox search={search} onOpen={openChat} />
-      ) : (
-        <PartnerDirectory filters={filters} search={search} onOpen={openWith} />
-      )}
+      <MyInbox search={search} onOpen={openRow} />
     </Screen>
   );
 }

@@ -6,11 +6,24 @@ import type { CartLine } from '@/features/catalog/catalog.types';
 /** Carts by main service id: AC Doctor's cart never mixes with Plumbing's. */
 type Carts = Record<string, CartLine[]>;
 
+/** Which partner a cart is for, by main service id. Missing: nobody in particular, the usual order. */
+type CartPartners = Record<string, string>;
+
 type CartState = {
   carts: Carts;
+  /**
+   * The partner the client picked before filling this cart (owner, 2027-01-01): an option added from
+   * somebody's own page is an order for them. Empty for a cart filled from the catalog.
+   */
+  cartPartners: CartPartners;
   /** Reads the saved carts once, at startup. */
   bootstrap: () => Promise<void>;
-  add: (mainServiceId: string, line: CartLine) => void;
+  /**
+   * `partnerUserId` is who the option was added from. Picking a different partner (or none) for a
+   * service the cart already holds starts that cart again: one order goes to one partner, so a cart
+   * half theirs and half somebody else's is not an order anybody could take.
+   */
+  add: (mainServiceId: string, line: CartLine, partnerUserId?: string) => void;
   setQuantity: (mainServiceId: string, variantId: string, quantity: number) => void;
   remove: (mainServiceId: string, variantId: string) => void;
   clear: (mainServiceId: string) => void;
@@ -22,13 +35,15 @@ type CartState = {
  * card showed: the backend prices the order itself.
  */
 export const useCartStore = create<CartState>((set, get) => {
-  const write = (carts: Carts) => {
-    set({ carts });
+  const write = (carts: Carts, cartPartners = get().cartPartners) => {
+    set({ carts, cartPartners });
     void prefStorage.set(prefKeys.cart, JSON.stringify(carts));
   };
 
   return {
     carts: {},
+    // Not saved with the carts: who a cart is for is this run's choice, not last week's.
+    cartPartners: {},
 
     bootstrap: async () => {
       try {
@@ -39,8 +54,9 @@ export const useCartStore = create<CartState>((set, get) => {
       }
     },
 
-    add: (mainServiceId, line) => {
-      const current = get().carts[mainServiceId] ?? [];
+    add: (mainServiceId, line, partnerUserId) => {
+      const sameHands = (get().cartPartners[mainServiceId] ?? '') === (partnerUserId ?? '');
+      const current = sameHands ? (get().carts[mainServiceId] ?? []) : [];
       const existing = current.find((item) => item.variantId === line.variantId);
       const lines = existing
         ? current.map((item) =>
@@ -49,7 +65,10 @@ export const useCartStore = create<CartState>((set, get) => {
               : item
           )
         : [...current, line];
-      write({ ...get().carts, [mainServiceId]: lines });
+      const partners = { ...get().cartPartners };
+      if (partnerUserId) partners[mainServiceId] = partnerUserId;
+      else delete partners[mainServiceId];
+      write({ ...get().carts, [mainServiceId]: lines }, partners);
     },
 
     setQuantity: (mainServiceId, variantId, quantity) => {
@@ -69,7 +88,9 @@ export const useCartStore = create<CartState>((set, get) => {
     clear: (mainServiceId) => {
       const next = { ...get().carts };
       delete next[mainServiceId];
-      write(next);
+      const partners = { ...get().cartPartners };
+      delete partners[mainServiceId];
+      write(next, partners);
     },
   };
 });

@@ -67,11 +67,21 @@ export const queryKeys = {
     threads: ['inbox', 'threads'] as const,
     /** One of those threads, by the partner it is with. */
     thread: (partnerId: string) => ['inbox', 'thread', partnerId] as const,
-    /** The partner directory, narrowed by what is picked in the filters. */
-    partners: (filters: { kind?: string; categoryId?: string; serviceId?: string; search?: string }) =>
-      ['inbox', 'partners', filters] as const,
+  },
+
+  partners: {
+    all: ['partners'] as const,
+    /** The partner directory on the first tab, narrowed by what is picked in the filters. */
+    directory: (filters: {
+      kind?: string;
+      categoryId?: string;
+      serviceId?: string;
+      search?: string;
+    }) => ['partners', 'directory', filters] as const,
+    /** One partner's public page: who they are, what they do, what people said. */
+    page: (userId: string) => ['partners', 'page', userId] as const,
     /** The sub-services of one category: the "All Services" list. */
-    services: (categoryId: string) => ['inbox', 'services', categoryId] as const,
+    services: (categoryId: string) => ['partners', 'services', categoryId] as const,
   },
 
   support: {

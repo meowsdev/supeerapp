@@ -10,11 +10,6 @@ export const PERMISSIONS = [
   'order.bookForClient',
   'order.work',
   'chat.use',
-  /**
-   * Finding a partner in the Inbox's directory and writing to them first. A client only (owner,
-   * 2026-12-31): a partner answers whoever wrote to them and never goes looking for people to message.
-   */
-  'inbox.findPartners',
   'earnings.view',
   'team.manage',
 ] as const;
@@ -22,7 +17,7 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number];
 
 const BY_ROLE: Record<Role, readonly Permission[]> = {
-  CLIENT: ['order.place', 'chat.use', 'inbox.findPartners'],
+  CLIENT: ['order.place', 'chat.use'],
   PARTNER: ['order.bookForClient', 'order.work', 'chat.use', 'earnings.view', 'team.manage'],
   SPECIALIST: ['order.bookForClient', 'order.work', 'chat.use', 'earnings.view'],
 };

@@ -1,12 +1,6 @@
 import { can, permissionsFor } from './permissions';
 
 describe('can', () => {
-  it('lets only a client go looking for partners to message', () => {
-    expect(can('CLIENT', 'inbox.findPartners')).toBe(true);
-    expect(can('PARTNER', 'inbox.findPartners')).toBe(false);
-    expect(can('SPECIALIST', 'inbox.findPartners')).toBe(false);
-  });
-
   it('gives a signed-out person nothing', () => {
     expect(permissionsFor(null)).toEqual([]);
     expect(can(null, 'chat.use')).toBe(false);

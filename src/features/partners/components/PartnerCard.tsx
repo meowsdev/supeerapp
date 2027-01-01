@@ -5,7 +5,7 @@ import { AppText, Avatar, PresenceDot, stackedCorners } from '@/components/ui';
 import type { RowPlace } from '@/components/ui';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/theme';
-import { partnerName, type DirectoryPartner } from '../inbox.types';
+import { partnerName, type DirectoryPartner } from '../partners.types';
 
 /**
  * One partner in the directory: who they are, what they do, how they are rated and how much they have

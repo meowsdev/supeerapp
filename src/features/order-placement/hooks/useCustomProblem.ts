@@ -14,21 +14,35 @@ import {
  *
  * `openedFor` is the main service whose page the person came from: it is
  * chosen from the start, and its kind and category open with it.
+ *
+ * `limitTo` is the partner the client picked before the form (owner, 2027-01-01): the request may then
+ * only be for work that partner actually does, so their kind is the form's and the Service list holds
+ * their main services alone. The kind tabs and the category chips have nothing left to choose, so the
+ * form drops them rather than showing choices that cannot be made.
  */
-export function useCustomProblem(openedFor?: string) {
+export function useCustomProblem(
+  openedFor?: string,
+  limitTo?: { kind: ServiceKind; categoryIds: string[] }
+) {
   const [kindChoice, setKindChoice] = useState<ServiceKind | null>(null);
   const [groupChoice, setGroupChoice] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState(openedFor ?? '');
   const [description, setDescription] = useState('');
 
   const opened = useMainService(openedFor ?? '').data;
-  const kind = kindChoice ?? (opened ? kindOf(opened) : 'HOME');
+  const kind = limitTo?.kind ?? kindChoice ?? (opened ? kindOf(opened) : 'HOME');
 
   const { groups, isLoading: groupsLoading } = useServiceGroups(kind);
   // The category the person came from, while they are still on its kind.
   const openedGroupId = opened && kindOf(opened) === kind ? opened.groupId : null;
-  const groupId = groupChoice ?? openedGroupId ?? groups[0]?.id ?? undefined;
-  const { services, isLoading: servicesLoading } = useMainServices(kind, groupId);
+  // With a partner picked, the chips are gone: every main service of theirs is offered at once.
+  const groupId = limitTo
+    ? undefined
+    : (groupChoice ?? openedGroupId ?? groups[0]?.id ?? undefined);
+  const { services: ofKind, isLoading: servicesLoading } = useMainServices(kind, groupId);
+  const services = limitTo
+    ? ofKind.filter((service) => limitTo.categoryIds.includes(service.id))
+    : ofKind;
 
   const chosen = services.find((service) => service.id === chosenId);
   // The circle at the top: the chosen service's own picture, else its category's.
@@ -61,6 +75,8 @@ export function useCustomProblem(openedFor?: string) {
   return {
     kind,
     isDigital,
+    /** A partner was picked first, so the kind and the category are theirs and not on offer. */
+    locked: Boolean(limitTo),
     selectKind,
     groups,
     groupsLoading,

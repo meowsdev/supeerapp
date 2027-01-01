@@ -23,21 +23,26 @@ export function CustomProblemSection({ problem }: { problem: CustomProblem }) {
         <RemotePicture source={problem.picture} size={116} />
       </View>
 
-      <SegmentedTabs items={KINDS} active={problem.kind} onSelect={problem.selectKind} />
+      {/* A partner picked first decides both: only the work they do is on offer (`locked`). */}
+      {problem.locked ? null : (
+        <>
+          <SegmentedTabs items={KINDS} active={problem.kind} onSelect={problem.selectKind} />
 
-      <ChipRow
-        items={problem.groups.map((group) => ({
-          id: group.id,
-          label: group.name,
-          leading: group.iconUrl ? (
-            <RemotePicture source={group.iconUrl} size={22} rounded={6} />
-          ) : undefined,
-        }))}
-        loading={problem.groupsLoading}
-        activeId={problem.groupId}
-        allLabel={null}
-        onSelect={(id) => id && problem.selectGroup(id)}
-      />
+          <ChipRow
+            items={problem.groups.map((group) => ({
+              id: group.id,
+              label: group.name,
+              leading: group.iconUrl ? (
+                <RemotePicture source={group.iconUrl} size={22} rounded={6} />
+              ) : undefined,
+            }))}
+            loading={problem.groupsLoading}
+            activeId={problem.groupId}
+            allLabel={null}
+            onSelect={(id) => id && problem.selectGroup(id)}
+          />
+        </>
+      )}
 
       <View className="gap-4 rounded-2xl bg-white p-4">
         <SelectField

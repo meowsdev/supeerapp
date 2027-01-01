@@ -271,6 +271,8 @@ export type OrderSummary = {
   timeSlot: string | null;
   /** When it ended: completed, or last touched if it was cancelled. Null while it runs. */
   finishedAt: string | null;
+  /** The other side's account id: what a profile, a chat or their page is opened with. '' when unknown. */
+  counterpartUserId: string;
   counterpartName: string;
   /** Shown beside the code, as the owner's screen has it: `@hamid`. */
   counterpartUsername: string;
@@ -343,8 +345,10 @@ function deadlineOf(order: ApiOrder): string | null {
  * partner's name, a partner's and a specialist's are the client's.
  */
 function counterpart(order: ApiOrder, viewer: Role | null) {
-  const other = viewer === 'CLIENT' ? order.partner?.user : order.client?.user;
+  const side = viewer === 'CLIENT' ? order.partner : order.client;
+  const other = side?.user;
   return {
+    userId: side?.userId ?? '',
     name: other?.name ?? other?.username ?? '',
     username: other?.username ?? '',
     photo: other?.profilePhoto ?? null,
@@ -409,6 +413,7 @@ export function toOrderSummary(order: ApiOrder, viewer: Role | null): OrderSumma
     scheduledAt: booking?.scheduledDate ?? null,
     timeSlot: booking?.timeSlot ?? null,
     finishedAt: finishedAtOf(order),
+    counterpartUserId: other.userId,
     counterpartName: other.name,
     counterpartUsername: other.username,
     counterpartPhotoUrl: other.photo,

@@ -24,6 +24,12 @@ type Props<T extends string> = {
   items: readonly SegmentItem<T>[];
   active: T;
   onSelect: (id: T) => void;
+  /**
+   * A control of its own, sharing the track on the left of the halves: the first tab's
+   * Services / Partners toggle. It hugs its words rather than taking an equal share, so the
+   * halves beside it keep room for their names.
+   */
+  leading?: React.ReactNode;
 };
 
 /**
@@ -36,11 +42,12 @@ type Props<T extends string> = {
  * a tint would read as a second colour on a surface that has none, and the
  * lift is what the mockup uses to say which half is chosen.
  */
-export function SegmentedTabs<T extends string>({ items, active, onSelect }: Props<T>) {
+export function SegmentedTabs<T extends string>({ items, active, onSelect, leading }: Props<T>) {
   return (
     // 10px down each side: the same gutter the stacks below keep (`ROW_GUTTER`),
     // so the track and the cards share one edge instead of stepping in and out.
     <View className="mx-2.5 h-[52px] flex-row items-center rounded-full bg-white p-1">
+      {leading}
       {items.map((item) => {
         const picked = item.id === active;
         /*

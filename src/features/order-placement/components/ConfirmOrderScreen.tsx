@@ -4,9 +4,11 @@ import { Header, Screen } from '@/components/layout';
 import { AppText, EmptyState } from '@/components/ui';
 import { kindOf } from '@/features/catalog/catalog.types';
 import { useMainService } from '@/features/catalog/hooks/useCatalog';
+import { PartnerOrderRow } from '@/features/partners/components/PartnerOrderRow';
 import { toApiFailure } from '@/lib/api-error';
 import { useT } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useCartStore } from '@/store/useCartStore';
 import { useScheduleStore } from '@/store/useScheduleStore';
 import { useOrderNotice } from '../hooks/usePlacement';
 import { usePlaceCart } from '../hooks/usePlaceCart';
@@ -30,6 +32,7 @@ export function ConfirmOrderScreen({ serviceId }: { serviceId: string }) {
   const openSchedule = useScheduleStore((state) => state.open);
   const { data: service } = useMainService(serviceId);
   const cart = usePlaceCart(serviceId);
+  const forPartner = useCartStore((state) => state.cartPartners[serviceId]);
   const notice = useOrderNotice(Boolean(cart.placed));
 
   const missing = cart.place.missing.map((field) => t(field)).join(', ');
@@ -53,6 +56,9 @@ export function ConfirmOrderScreen({ serviceId }: { serviceId: string }) {
       <Header title="Confirm Order" showBack />
 
       <View className="gap-2.5 px-3 pb-6">
+        {/* Filled from somebody's own page: their name, before anything is confirmed. */}
+        {forPartner ? <PartnerOrderRow partnerUserId={forPartner} /> : null}
+
         <CartLinesSection
           serviceName={service?.name ?? t('Service')}
           mainServiceId={serviceId}

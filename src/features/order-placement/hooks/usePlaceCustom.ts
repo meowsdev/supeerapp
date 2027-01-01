@@ -12,7 +12,7 @@ import { useOrderPlaceFields } from './useOrderPlaceFields';
  * order is placed with no price (`/order-placement/custom`), which is what
  * makes it custom.
  */
-export function usePlaceCustom(problem: CustomProblem) {
+export function usePlaceCustom(problem: CustomProblem, partnerUserId?: string) {
   const picked = useScheduleStore((state) => state.schedules[CUSTOM_SCHEDULE_KEY]);
   const openPicker = useScheduleStore((state) => state.open);
   const clearSchedule = useScheduleStore((state) => state.clear);
@@ -26,6 +26,8 @@ export function usePlaceCustom(problem: CustomProblem) {
         ...(place.values as OrderPlaceValues),
         categoryId: problem.chosenId,
         description: problem.description.trim(),
+        // Picked before the form: the order is theirs from the start and nobody else is asked.
+        partnerUserId,
       }),
     onSuccess: ({ order }) => {
       clearSchedule(CUSTOM_SCHEDULE_KEY);
