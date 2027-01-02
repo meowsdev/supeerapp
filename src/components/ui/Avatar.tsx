@@ -46,13 +46,21 @@ export function Avatar({ name, photoUrl, seed, size = 40 }: Props) {
     );
   }
 
+  /*
+   * A name the server did not send is a '?', never a crash (owner's log, 2027-01-02). A review came back
+   * with no `reviewerName`, `name.trim()` threw, and the whole partner page went down with it -- a face
+   * beside a name is decoration, and decoration may never be what stops a screen from drawing. The `|| '?'`
+   * below was always meant to be that fallback; it simply never ran, because the throw came first.
+   */
+  const letter = name?.trim().charAt(0).toUpperCase() || '?';
+
   return (
     <View
-      className={`items-center justify-center ${avatarTone(seed ?? name)}`}
+      className={`items-center justify-center ${avatarTone(seed || name || '')}`}
       style={{ width: size, height: size, borderRadius: size }}
     >
       <AppText variant="bodyStrong" className="text-white">
-        {name.trim().charAt(0).toUpperCase() || '?'}
+        {letter}
       </AppText>
     </View>
   );
